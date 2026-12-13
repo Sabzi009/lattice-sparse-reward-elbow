@@ -1,11 +1,11 @@
-# PPO, reward only after holding within 10 deg for 25 steps
+# PPO, authors' settings (independent Gaussian noise, log_std_init 0); reward 1 only after 25 consecutive steps within 10 deg
 name: hold25_ppo
 method: ppo
 reward_mode: hold
 hold_steps: 25
 total_timesteps: 600000      # the authors' Elbow Pose budget (main_pose_elbow.py)
 n_envs: 16                   # as in the authors' script
-seeds: [0, 1, 2, 3, 4]       # main-study seeds
+seeds: [0, 1, 2, 3, 4]       # main-study seeds (pre-registered)
 pilot_seeds: [100]           # pilot only; never reported as main results
 eval_every: 20000
 eval_episodes: 20

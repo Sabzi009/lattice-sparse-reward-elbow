@@ -228,9 +228,14 @@ third_party/lattice_original/data/
 # The paper must stay out of the public repo until marked (brief, Section 10)
 paper/
 *.pdf
+# ...but figures are part of the submission and must be tracked
+!figures/**/*.pdf
 # Trained models and bulky logs: linked from the README instead (brief, Section 10)
 results/checkpoints/
 *.zip
 *.pkl
 # macOS
 .DS_Store
+
+# Test builds of the paper assets from pilot data
+_pilot_build/

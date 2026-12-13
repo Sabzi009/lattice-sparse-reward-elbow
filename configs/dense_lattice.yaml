@@ -1,10 +1,10 @@
-# Lattice as in the authors' README command (not state-dependent)
+# Lattice, not state-dependent (authors' README command); the Lattice paper's dense reward
 name: dense_lattice
 method: lattice
 reward_mode: dense
 total_timesteps: 600000      # the authors' Elbow Pose budget (main_pose_elbow.py)
 n_envs: 16                   # as in the authors' script
-seeds: [0, 1, 2, 3, 4]       # main-study seeds
+seeds: [0, 1, 2, 3, 4]       # main-study seeds (pre-registered)
 pilot_seeds: [100]           # pilot only; never reported as main results
 eval_every: 20000
 eval_episodes: 20

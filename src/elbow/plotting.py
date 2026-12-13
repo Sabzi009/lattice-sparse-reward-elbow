@@ -1,0 +1,318 @@
+"""Every figure in the paper. Each function takes loaded runs and writes a vector PDF + PNG preview.
+
+Encoding everywhere: colour = noise structure (blue = independent Gaussian, orange = Lattice);
+line style / marker fill = starting noise size (solid, filled = large; dashed, open = small).
+Uncertainty: shaded band / error bar = 95% bootstrap CI of the IQM over seeds.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+from elbow.analysis import (BUDGET, CONDITIONS, METHODS, STRUCTURE_PAIRS, THRESHOLD,  # noqa: E402
+                            bootstrap_ci, compare, iqm, values)
+
+BLUE, ORANGE, GREY, GRID = "#257de0", "#f47230", "#8a8a8a", "#e6e6e6"
+STYLE = {  # label, colour, linestyle, filled marker
+    "ppo": ("PPO, large noise", BLUE, "-", True),
+    "ppo_small": ("PPO, small noise", BLUE, "--", False),
+    "lattice": ("Lattice, large noise", ORANGE, "-", True),
+    "lattice_sde": ("Lattice (state-dep.), small noise", ORANGE, "--", False),
+}
+COND_LABEL = {"dense": "Dense", "hold1": "Hold 1", "hold10": "Hold 10", "hold25": "Hold 25"}
+COL, FULL = 3.5, 7.16  # IEEE column widths (inches)
+
+plt.rcParams.update({
+    "font.size": 7, "axes.titlesize": 7, "axes.labelsize": 7, "legend.fontsize": 6,
+    "xtick.labelsize": 6, "ytick.labelsize": 6, "axes.edgecolor": "#888888", "axes.linewidth": 0.6,
+    "xtick.color": "#555555", "ytick.color": "#555555", "axes.spines.top": False,
+    "axes.spines.right": False, "pdf.fonttype": 42, "ps.fonttype": 42,
+    "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "lines.linewidth": 1.1,
+})
+
+
+def _style(ax, xlabel=None, ylabel=None):
+    ax.grid(True, color=GRID, lw=0.5)
+    ax.set_axisbelow(True)
+    if xlabel:
+        ax.set_xlabel(xlabel)
+    if ylabel:
+        ax.set_ylabel(ylabel)
+
+
+def _save(fig, out: Path, name: str) -> list[str]:
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / f"{name}.pdf")
+    fig.savefig(out / f"{name}.png", dpi=220)
+    plt.close(fig)
+    return [f"{name}.pdf", f"{name}.png"]
+
+
+def _curve_band(runs_list, key="solved_fraction"):
+    t = runs_list[0].curve["timesteps"]
+    n = min(len(r.curve[key]) for r in runs_list)
+    y = np.stack([r.curve[key][:n] for r in runs_list])
+    from scipy import stats
+    m = stats.trim_mean(y, 0.25, axis=0)
+    lo, hi = bootstrap_ci(y, n=2000)
+    return t[:n] / 1000, m, lo, hi
+
+
+def _legend_handles(methods):
+    from matplotlib.lines import Line2D
+    return [Line2D([], [], color=STYLE[m][1], ls=STYLE[m][2], marker="o", ms=3.5,
+                   mfc=STYLE[m][1] if STYLE[m][3] else "white", label=STYLE[m][0]) for m in methods]
+
+
+def _methods_present(runs, conditions):
+    return [m for m in METHODS if any((c, m) in runs for c in conditions)]
+
+
+# ---------------------------------------------------------------- Figure: task and reward conditions
+def fig_reward_conditions(out: Path, window_deg=10.0):
+    """Schematic: one illustrative elbow-angle trace and the reward each condition would give it."""
+    t = np.arange(100) * 0.02
+    target = 70.0
+    angle = target + 40 * np.exp(-t / 0.25) * np.cos(2 * np.pi * 1.6 * t)  # an illustrative approach
+    dist = np.abs(angle - target)
+    inside = dist < window_deg
+    streak = np.zeros_like(t, dtype=int)
+    for i in range(len(t)):
+        streak[i] = (streak[i - 1] + 1 if i else 1) if inside[i] else 0
+    fig, axes = plt.subplots(2, 1, figsize=(COL, 2.2), sharex=True, gridspec_kw={"height_ratios": [1.3, 1]})
+    ax = axes[0]
+    ax.axhspan(target - window_deg, target + window_deg, color="#d8e8fb", lw=0)
+    ax.axhline(target, color="#7aa9dd", lw=0.6)
+    ax.plot(t, angle, color="#333333", lw=1.0)
+    ax.text(t[-1], target + window_deg + 2, "target window (10 deg)", ha="right", va="bottom", fontsize=6, color="#4a7fbf")
+    _style(ax, None, "Elbow angle (deg)")
+    ax = axes[1]
+    dense = -np.radians(dist) + inside
+    ax.plot(t, dense / np.max(np.abs(dense)), color=GREY, lw=1.0, label="Dense (scaled)")
+    for k, ls in ((1, "-"), (10, "--"), (25, ":")):
+        ax.step(t, (streak >= k).astype(float) + 0.0, where="post", lw=1.0, ls=ls, color="#333333",
+                label=f"Hold {k}")
+    ax.set_ylim(-1.15, 1.25)
+    _style(ax, "Time in episode (s)", "Reward")
+    ax.legend(frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.42), fontsize=5.5)
+    return _save(fig, out, "fig_reward_conditions")
+
+
+# ---------------------------------------------------------------- Figure: reproduction
+def fig_reproduction(runs, out: Path, paper_values: dict):
+    methods = [m for m in ("ppo", "lattice", "lattice_sde") if ("dense", m) in runs]
+    fig, ax = plt.subplots(figsize=(COL, 1.9))
+    for m in methods:
+        t, y, lo, hi = _curve_band(runs[("dense", m)])
+        label, colour, ls, _ = STYLE[m]
+        ax.plot(t, y, color=colour, ls=ls, label=label)
+        ax.fill_between(t, lo, hi, color=colour, alpha=0.15, lw=0)
+    for key, (val, colour) in paper_values.items():
+        ax.axhline(val, color=colour, lw=0.7, ls=":", label=f"Paper's final value: {key} ({val:.2f})")
+    ax.set_ylim(0, 1.02)
+    _style(ax, "Environment steps (thousands)", "Solved fraction")
+    ax.legend(frameon=False, loc="lower right")
+    return _save(fig, out, "fig_reproduction")
+
+
+# ---------------------------------------------------------------- Figure: learning curves (main)
+def fig_learning_curves(runs, out: Path):
+    conds = [c for c in CONDITIONS if any(k[0] == c for k in runs)]
+    methods = _methods_present(runs, conds)
+    fig, axes = plt.subplots(1, len(conds), figsize=(FULL, 1.75), sharey=True, squeeze=False)
+    for ax, c in zip(axes[0], conds):
+        for m in methods:
+            if (c, m) not in runs:
+                continue
+            t, y, lo, hi = _curve_band(runs[(c, m)])
+            label, colour, ls, _ = STYLE[m]
+            ax.plot(t, y, color=colour, ls=ls)
+            ax.fill_between(t, lo, hi, color=colour, alpha=0.13, lw=0)
+        ax.axhline(THRESHOLD, color=GREY, lw=0.5, ls=":")
+        ax.set_title(COND_LABEL[c])
+        ax.set_ylim(0, 1.02)
+        _style(ax, "Steps (thousands)")
+    axes[0][0].set_ylabel("Solved fraction")
+    fig.legend(handles=_legend_handles(methods), loc="upper center", ncol=len(methods), frameon=False,
+               bbox_to_anchor=(0.5, 1.13))
+    return _save(fig, out, "fig_learning_curves")
+
+
+# ---------------------------------------------------------------- Figure: hypothesis test
+def _advantage(runs, cond, pair, metric):
+    a, b = pair
+    x, y = values(runs, cond, a, metric), values(runs, cond, b, metric)
+    if not len(x) or not len(y):
+        return None
+    r = compare(x, y, n=2000)
+    if metric == "steps_to_90":  # lower is better: report independent - Lattice in thousands
+        return -r["diff"] / 1000, -r["hi"] / 1000, -r["lo"] / 1000
+    return r["diff"], r["lo"], r["hi"]
+
+
+def fig_hypothesis(runs, out: Path, metric="auc"):
+    """Left: the metric per method across sparsity. Right: Lattice advantage over its noise-matched PPO."""
+    conds = [c for c in CONDITIONS if any(k[0] == c for k in runs)]
+    methods = _methods_present(runs, conds)
+    x = np.arange(len(conds))
+    off = dict(zip(METHODS, np.linspace(-0.2, 0.2, len(METHODS))))
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 1.9))
+    fig.subplots_adjust(wspace=0.38)
+    scale = 1000 if metric == "steps_to_90" else 1
+    for m in methods:
+        label, colour, ls, filled = STYLE[m]
+        xs, ys, los, his = [], [], [], []
+        for i, c in enumerate(conds):
+            v = values(runs, c, m, metric) / scale
+            if len(v):
+                lo, hi = bootstrap_ci(v)
+                xs.append(i + off[m]); ys.append(iqm(v)); los.append(lo); his.append(hi)
+        if xs:
+            axes[0].plot(xs, ys, color=colour, ls=ls, marker="o", ms=3.5, mfc=colour if filled else "white")
+            axes[0].vlines(xs, los, his, color=colour, lw=0.9)
+    ylab = {"auc": "Area under learning curve", "steps_to_90": "Steps to 90% solved (thousands)"}[metric]
+    _style(axes[0], "Reward condition (sparser to the right)", ylab)
+    axes[0].set_xticks(x, [COND_LABEL[c] for c in conds])
+    if metric == "auc":
+        axes[0].set_ylim(0, 1)
+    axes[0].legend(handles=_legend_handles(methods), frameon=False, fontsize=5.5, loc="lower left")
+    ax = axes[1]
+    ax.axhline(0, color="#555555", lw=0.6)
+    for k, (name, pair) in enumerate(STRUCTURE_PAIRS.items()):
+        pts = [(i, _advantage(runs, c, pair, metric)) for i, c in enumerate(conds)]
+        pts = [(i + (k - 0.5) * 0.15, p) for i, p in pts if p]
+        if not pts:
+            continue
+        xs = [p[0] for p in pts]
+        ys, los, his = zip(*[p[1] for p in pts])
+        ls, filled = ("-", True) if name == "large noise" else ("--", False)
+        ax.plot(xs, ys, color=ORANGE, ls=ls, marker="o", ms=3.5, mfc=ORANGE if filled else "white",
+                label=f"{name}: {STYLE[pair[1]][0].split(',')[0]} vs {STYLE[pair[0]][0].split(',')[0]}")
+        ax.vlines(xs, los, his, color=ORANGE, lw=0.9)
+    ax.set_xticks(x, [COND_LABEL[c] for c in conds])
+    adv = {"auc": "Lattice advantage in AUC", "steps_to_90": "Lattice advantage\n(thousand steps saved)"}[metric]
+    _style(ax, "Reward condition (sparser to the right)", adv + "\n(> 0 = Lattice better)")
+    ax.legend(frameon=False, fontsize=5.5)
+    return _save(fig, out, f"fig_hypothesis_{metric}")
+
+
+# ---------------------------------------------------------------- Figure: exploration mechanism
+def fig_exploration(runs, out: Path, cond="hold25", seed_index=0):
+    methods = [m for m in METHODS if (cond, m) in runs]
+    if not methods:
+        return []
+    fig = plt.figure(figsize=(FULL, 1.95))
+    gs = fig.add_gridspec(1, len(methods) + 1, width_ratios=[1] * len(methods) + [1.35], wspace=0.35)
+    for j, m in enumerate(methods):
+        ax = fig.add_subplot(gs[0, j])
+        e = runs[(cond, m)][min(seed_index, len(runs[(cond, m)]) - 1)].explore
+        d = np.diff(np.concatenate([[0], e["timesteps"]]))
+        keep = np.ones(len(d), bool)
+        if len(d) > 2 and d[-1] < 0.5 * np.median(d):
+            keep[-1] = False
+        h = e["hist"][keep].astype(float)
+        h = h / np.maximum(h.sum(1, keepdims=True), 1)
+        b = np.degrees(e["angle_bins"])
+        ax.imshow(h.T, origin="lower", aspect="auto", cmap="Blues", vmin=0, vmax=np.percentile(h, 99),
+                  extent=[0, e["timesteps"][keep][-1] / 1000, b[0], b[-1]])
+        ax.set_title(STYLE[m][0], fontsize=6)
+        ax.set_xlabel("Steps (k)")
+        if j == 0:
+            ax.set_ylabel("Elbow angle visited (deg)")
+        else:
+            ax.set_yticklabels([])
+    ax = fig.add_subplot(gs[0, -1])
+    for m in methods:
+        rs = runs[(cond, m)]
+        n = min(len(r.explore["frac_reached"]) for r in rs)
+        t = rs[0].explore["timesteps"][:n] / 1000
+        y = np.stack([r.explore["frac_reached"][:n] for r in rs])
+        label, colour, ls, _ = STYLE[m]
+        ax.plot(t, [iqm(y[:, i][~np.isnan(y[:, i])]) if np.any(~np.isnan(y[:, i])) else np.nan for i in range(n)],
+                color=colour, ls=ls)
+    ax.set_ylim(0, 1.02)
+    _style(ax, "Steps (thousands)", "Training episodes that\nreach the target")
+    ax.legend(handles=_legend_handles(methods), frameon=False, fontsize=5, loc="lower right")
+    return _save(fig, out, f"fig_exploration_{cond}")
+
+
+# ---------------------------------------------------------------- Figure: effort, co-contraction, noise structure
+def fig_effort_noise(runs, out: Path, noise_rows: list[dict] | None):
+    conds = [c for c in CONDITIONS if any(k[0] == c for k in runs)]
+    methods = _methods_present(runs, conds)
+    n_panels = 3 if noise_rows else 2
+    fig, axes = plt.subplots(1, n_panels, figsize=(FULL, 1.8))
+    fig.subplots_adjust(wspace=0.5)
+    off = dict(zip(METHODS, np.linspace(-0.2, 0.2, len(METHODS))))
+    x = np.arange(len(conds))
+    for ax, metric, ylab in ((axes[0], "effort", "Mean muscle activation"),
+                             (axes[1], "cocontraction", "Co-contraction\n(min of flexor, extensor)")):
+        for m in methods:
+            label, colour, ls, filled = STYLE[m]
+            pts = []
+            for i, c in enumerate(conds):
+                v = values(runs, c, m, metric)
+                if len(v):
+                    lo, hi = bootstrap_ci(v)
+                    pts.append((i + off[m], iqm(v), lo, hi))
+            if pts:
+                xs, ys, los, his = zip(*pts)
+                ax.plot(xs, ys, color=colour, ls=ls, marker="o", ms=3.5, mfc=colour if filled else "white")
+                ax.vlines(xs, los, his, color=colour, lw=0.9)
+        ax.set_xticks(x, [COND_LABEL[c] for c in conds])
+        ax.set_ylim(0, None)
+        _style(ax, None, ylab)
+    fig.legend(handles=_legend_handles(methods), loc="upper center", ncol=len(methods), frameon=False,
+               bbox_to_anchor=(0.5, 1.12))
+    if noise_rows:
+        ax = axes[2]
+        for j, m in enumerate(methods):
+            rows = [r for r in noise_rows if r["method"] == m]
+            if not rows:
+                continue
+            for k, stage in enumerate(("untrained", "trained")):
+                v = np.array([float(r[f"{stage}_mean_abs_corr"]) for r in rows])
+                xpos = j + (k - 0.5) * 0.3
+                ax.bar(xpos, iqm(v), width=0.26, color=STYLE[m][1], alpha=0.35 if stage == "untrained" else 0.9,
+                       edgecolor="white", linewidth=1.0)
+                if m in ("ppo", "ppo_small") and stage == "trained":
+                    ax.text(j, 0, "0*", ha="center", va="bottom", fontsize=6, color="#555555")
+        short = {"ppo": "PPO\nlarge", "ppo_small": "PPO\nsmall", "lattice": "Lattice\nlarge",
+                 "lattice_sde": "Lattice sd\nsmall"}
+        ax.set_xticks(range(len(methods)), [short[m] for m in methods], fontsize=5.5)
+        _style(ax, None, "Mean |correlation| of\nexploration noise between muscles")
+        ax.set_ylim(0, ax.get_ylim()[1] * 1.4)
+        ax.text(0.02, 0.98, "light = untrained, dark = trained\n* 0 by construction (independent noise)",
+                transform=ax.transAxes, fontsize=5, va="top")
+    return _save(fig, out, "fig_effort_noise")
+
+
+# ---------------------------------------------------------------- Figure: example trajectories (qualitative)
+def fig_trajectories(runs, out: Path, cond="dense", episode=1):
+    methods = [m for m in METHODS if (cond, m) in runs]
+    if not methods:
+        return []
+    fig, axes = plt.subplots(2, len(methods), figsize=(FULL, 2.5), sharex=True, squeeze=False)
+    for j, m in enumerate(methods):
+        tr = runs[(cond, m)][0].traj
+        t = np.arange(tr["angle"].shape[1]) * 0.02
+        target = np.degrees(tr["target"][episode])
+        ax = axes[0][j]
+        ax.axhspan(target - 10, target + 10, color="#d8e8fb", lw=0)
+        ax.axhline(target, color="#7aa9dd", lw=0.6)
+        ax.plot(t, np.degrees(tr["angle"][episode]), color=STYLE[m][1], ls=STYLE[m][2])
+        ax.set_title(STYLE[m][0], fontsize=6)
+        _style(ax, None, "Elbow angle (deg)" if j == 0 else None)
+        ax = axes[1][j]
+        act = tr["act"][episode]
+        ax.plot(t, act[:, 3:6].mean(1), color="#333333", lw=0.9, label="Flexors (biceps, brachialis)")
+        ax.plot(t, act[:, 0:3].mean(1), color="#9a9a9a", lw=0.9, ls=(0, (2, 1)), label="Extensors (triceps)")
+        ax.set_ylim(0, 1)
+        _style(ax, "Time (s)", "Activation" if j == 0 else None)
+    fig.legend(*axes[1][0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False,
+               bbox_to_anchor=(0.5, -0.1))
+    return _save(fig, out, f"fig_trajectories_{cond}")

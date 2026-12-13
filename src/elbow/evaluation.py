@@ -15,9 +15,11 @@ EVAL_SEED_BASE = 100_000
 HOLD_LEVELS = (10, 25)
 
 
-def _eval_env(train_vecnorm: VecNormalize) -> VecNormalize:
-    env = VecNormalize(DummyVecEnv([lambda: make_elbow_env("dense")]), training=False,
-                       norm_obs=train_vecnorm.norm_obs, norm_reward=False,
+def _eval_env(train_vecnorm: VecNormalize | None) -> VecNormalize:
+    base = DummyVecEnv([lambda: make_elbow_env("dense")])
+    if train_vecnorm is None:  # e.g. a random policy: observations unused
+        return VecNormalize(base, training=False, norm_obs=False, norm_reward=False)
+    env = VecNormalize(base, training=False, norm_obs=train_vecnorm.norm_obs, norm_reward=False,
                        clip_obs=train_vecnorm.clip_obs)
     env.obs_rms = train_vecnorm.obs_rms.copy()
     return env
@@ -25,6 +27,15 @@ def _eval_env(train_vecnorm: VecNormalize) -> VecNormalize:
 
 def evaluate(model, train_vecnorm: VecNormalize, n_episodes: int = 50,
              keep_trajectories: bool = False) -> dict:
+    """Evaluate a trained (recurrent) model with a deterministic policy."""
+    def act(obs, state, start):
+        return model.predict(obs, state=state, episode_start=start, deterministic=True)
+    return evaluate_fn(act, train_vecnorm, n_episodes, keep_trajectories)
+
+
+def evaluate_fn(act, train_vecnorm: VecNormalize | None, n_episodes: int = 50,
+                keep_trajectories: bool = False) -> dict:
+    """Evaluate any policy given as act(obs, state, episode_start) -> (action, state)."""
     env = _eval_env(train_vecnorm)
     episodes, trajectories = [], []
     for i in range(n_episodes):
@@ -34,8 +45,7 @@ def evaluate(model, train_vecnorm: VecNormalize, n_episodes: int = 50,
         dists, efforts, angles, acts, streak, max_streak = [], [], [], [], 0, 0
         target = None
         for _ in range(1000):
-            action, lstm_state = model.predict(obs, state=lstm_state, episode_start=start,
-                                               deterministic=True)
+            action, lstm_state = act(obs, lstm_state, start)
             obs, _, done, infos = env.step(action)
             start = done
             info = infos[0]
