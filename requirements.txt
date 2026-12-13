@@ -1,0 +1,12 @@
+# Native Apple Silicon environment (Python 3.11). Exact installed versions are
+# recorded in environment.lock.txt after installation.
+myosuite==3.1.0
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
+gymnasium==1.2.3
+torch
+numpy
+pandas
+matplotlib
+pyyaml
+pytest
