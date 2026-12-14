@@ -8,11 +8,12 @@ BIOE70077 Reinforcement Learning for Bioengineers, coursework (2026-27).
 
 Lattice (Chiappa et al., NeurIPS 2023) explores by correlating noise across muscles, yet gave no
 advantage over standard PPO on the dense-reward MyoSuite Elbow Pose task; the authors suggest that
-dense targets make exploration unimportant there. This project tests that explanation: does Lattice's
+dense targets may make exploration matter less there. This project tests that explanation: does Lattice's
 advantage over PPO grow as the reward becomes sparser (rewarding the arm only after it has held the
 target for 1, 10 or 25 consecutive steps)? A second factor, starting noise size, separates the effect of
 noise **structure** from noise **magnitude**. Hypotheses and decision rules are fixed in
-[docs/PREREGISTRATION.md](docs/PREREGISTRATION.md), committed before the main runs.
+[docs/PREREGISTRATION.md](docs/PREREGISTRATION.md), committed in `5708d6b` before the main runs (every main run
+was trained at that commit).
 
 ## Source paper and repository
 
@@ -131,7 +132,14 @@ are in `figures/arm/` (`*.mp4`), made with `scripts/render_arm.py`.
   qualitatively.
 - The small-noise PPO matches the state-dependent Lattice's noise only at the start of training, and the
   follow-up only at the end; the follow-up is exploratory.
-- Hold-k is one form of sparse reward; every run used the authors' budget of 600,000 steps.
+- The 2x2 design is not fully crossed: the small-noise Lattice is also the state-dependent one, and the
+  large-noise Lattice starts with slightly more noise than PPO (1.155 against 1.000 per muscle), so only the
+  noise-size contrast within PPO is clean.
+- With five seeds, percentile bootstrap intervals can be too narrow, and some collapse to a single value
+  (evaluations every 20,000 steps produce ties in steps to 90%).
+- Hold-k is one form of sparse reward: it keeps the target easy to find and makes it hard to hold; a narrower
+  window would test the case where finding the target is the problem. Every run used the authors' budget of
+  600,000 steps.
 
 ## Generative AI acknowledgement and collaboration
 
@@ -145,8 +153,10 @@ Agents, plugins and connections (Section 14 of the brief): Claude was used throu
 app** (built by Anthropic, obtained from https://claude.ai/download). Its built-in connections let it read
 and edit files in this project folder, check on training runs and run the analysis scripts that build the figures,
 tables and paper from my logged runs, from a sandboxed shell on my computer, and read the coursework
-support website in a built-in browser. No passwords, credentials or personal data were
-given to it.
+support website in a built-in browser. Claude also ran the latent-noise analysis
+(`scripts/analyse_latent_share.py`) on my trained models in Anthropic's cloud workspace, and used the
+**Claude Science** plugin (built by Anthropic, added from Claude's plugin directory) to recompute and check
+summary statistics. No passwords, credentials or personal data were given to it.
 
 I launched every training run myself on my own computer; the raw logs are in `results/raw/`. No
 collaboration with other students.
@@ -173,9 +183,9 @@ for musculoskeletal motor control", L4DC 2022).
 ## Folder structure
 
 ```
-configs/            one configuration file per experimental condition (16)
+configs/            one configuration file per experimental condition (20: 16 main, 4 follow-up)
 docs/               pre-registration, porting notes, paper checklist, literature table, LaTeX snippets
-figures/            figures as they appear in the paper (vector PDF + PNG preview)
+figures/            figures as they appear in the paper (vector PDF and SVG, PNG preview)
 results/raw/        every run: config, metadata, logs, curves, evaluation (models linked, not committed)
 results/derived/    analyses of the trained policies
 results/tables/     every table (LaTeX + CSV)
