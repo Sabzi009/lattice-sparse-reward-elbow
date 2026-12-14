@@ -1280,7 +1280,7 @@
   "text": "-0.229"
  },
  "HTwoLargeNoiseSlope": {
-  "value": -0.0934308333333333,
+  "value": -0.09343083333333331,
   "text": "-0.093"
  },
  "HTwoLargeNoiseSlopeLo": {
@@ -1308,7 +1308,7 @@
   "text": "0.16"
  },
  "HTwoSmallNoiseSlope": {
-  "value": -0.015626388888888912,
+  "value": -0.0156263888888889,
   "text": "-0.016"
  },
  "HTwoSmallNoiseSlopeLo": {
@@ -1316,7 +1316,7 @@
   "text": "-0.037"
  },
  "HTwoSmallNoiseSlopeHi": {
-  "value": 0.030036590277777782,
+  "value": 0.030036590277777775,
   "text": "0.030"
  },
  "HTwoSmallNoiseAdvHoldTwentyFive": {
@@ -1366,5 +1366,369 @@
  "HThreeStructHoldTwentyFive": {
   "value": 0.04316944444444443,
   "text": "0.043"
+ },
+ "PPONoiseInit": {
+  "value": 1.0,
+  "text": "1.000"
+ },
+ "PPONoiseInitMin": {
+  "value": 1.0,
+  "text": "1.000"
+ },
+ "PPONoiseInitMax": {
+  "value": 1.0,
+  "text": "1.000"
+ },
+ "PPOCorrInit": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOCorrInitMin": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOCorrInitMax": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPONoiseTrained": {
+  "value": 0.7350569486618042,
+  "text": "0.735"
+ },
+ "PPONoiseTrainedMin": {
+  "value": 0.6830742955207825,
+  "text": "0.683"
+ },
+ "PPONoiseTrainedMax": {
+  "value": 0.7968241572380066,
+  "text": "0.797"
+ },
+ "PPOCorrTrained": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOCorrTrainedMin": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOCorrTrainedMax": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOsmallNoiseInit": {
+  "value": 0.03615283593535423,
+  "text": "0.036"
+ },
+ "PPOsmallNoiseInitMin": {
+  "value": 0.03615283593535423,
+  "text": "0.036"
+ },
+ "PPOsmallNoiseInitMax": {
+  "value": 0.03615283593535423,
+  "text": "0.036"
+ },
+ "PPOsmallCorrInit": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOsmallCorrInitMin": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOsmallCorrInitMax": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOsmallNoiseTrained": {
+  "value": 0.029963744804263115,
+  "text": "0.030"
+ },
+ "PPOsmallNoiseTrainedMin": {
+  "value": 0.027244040742516518,
+  "text": "0.027"
+ },
+ "PPOsmallNoiseTrainedMax": {
+  "value": 0.03204390034079552,
+  "text": "0.032"
+ },
+ "PPOsmallCorrTrained": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOsmallCorrTrainedMin": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOsmallCorrTrainedMax": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "LatNoiseInit": {
+  "value": 1.1553595423698426,
+  "text": "1.155"
+ },
+ "LatNoiseInitMin": {
+  "value": 1.1541283130645752,
+  "text": "1.154"
+ },
+ "LatNoiseInitMax": {
+  "value": 1.1571182012557983,
+  "text": "1.157"
+ },
+ "LatCorrInit": {
+  "value": 0.012690028175711632,
+  "text": "0.013"
+ },
+ "LatCorrInitMin": {
+  "value": 0.010121233761310577,
+  "text": "0.010"
+ },
+ "LatCorrInitMax": {
+  "value": 0.014402050524950027,
+  "text": "0.014"
+ },
+ "LatNoiseTrained": {
+  "value": 0.8477046728134155,
+  "text": "0.848"
+ },
+ "LatNoiseTrainedMin": {
+  "value": 0.7769190073013306,
+  "text": "0.777"
+ },
+ "LatNoiseTrainedMax": {
+  "value": 0.9049718976020813,
+  "text": "0.905"
+ },
+ "LatCorrTrained": {
+  "value": 0.0507963739335537,
+  "text": "0.051"
+ },
+ "LatCorrTrainedMin": {
+  "value": 0.016858037561178207,
+  "text": "0.017"
+ },
+ "LatCorrTrainedMax": {
+  "value": 0.15274028480052948,
+  "text": "0.153"
+ },
+ "LatSDENoiseInit": {
+  "value": 0.03380572907626629,
+  "text": "0.034"
+ },
+ "LatSDENoiseInitMin": {
+  "value": 0.03191911056637764,
+  "text": "0.032"
+ },
+ "LatSDENoiseInitMax": {
+  "value": 0.03668420761823654,
+  "text": "0.037"
+ },
+ "LatSDECorrInit": {
+  "value": 0.01204736502841115,
+  "text": "0.012"
+ },
+ "LatSDECorrInitMin": {
+  "value": 0.01026594452559948,
+  "text": "0.010"
+ },
+ "LatSDECorrInitMax": {
+  "value": 0.01574653759598732,
+  "text": "0.016"
+ },
+ "LatSDENoiseTrained": {
+  "value": 0.1399879850447178,
+  "text": "0.140"
+ },
+ "LatSDENoiseTrainedMin": {
+  "value": 0.07458065450191498,
+  "text": "0.075"
+ },
+ "LatSDENoiseTrainedMax": {
+  "value": 0.23385220766067505,
+  "text": "0.234"
+ },
+ "LatSDECorrTrained": {
+  "value": 0.026285186037421228,
+  "text": "0.026"
+ },
+ "LatSDECorrTrainedMin": {
+  "value": 0.015243984758853912,
+  "text": "0.015"
+ },
+ "LatSDECorrTrainedMax": {
+  "value": 0.043857112526893616,
+  "text": "0.044"
+ },
+ "PPOmatchedNoiseInit": {
+  "value": 0.14370393753051758,
+  "text": "0.144"
+ },
+ "PPOmatchedNoiseInitMin": {
+  "value": 0.14370393753051758,
+  "text": "0.144"
+ },
+ "PPOmatchedNoiseInitMax": {
+  "value": 0.14370393753051758,
+  "text": "0.144"
+ },
+ "PPOmatchedCorrInit": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOmatchedCorrInitMin": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOmatchedCorrInitMax": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOmatchedNoiseTrained": {
+  "value": 0.10431854799389839,
+  "text": "0.104"
+ },
+ "PPOmatchedNoiseTrainedMin": {
+  "value": 0.09391077607870102,
+  "text": "0.094"
+ },
+ "PPOmatchedNoiseTrainedMax": {
+  "value": 0.11304330080747604,
+  "text": "0.113"
+ },
+ "PPOmatchedCorrTrained": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOmatchedCorrTrainedMin": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "PPOmatchedCorrTrainedMax": {
+  "value": 0.0,
+  "text": "0.000"
+ },
+ "FUPPOsmallDenseAUC": {
+  "value": 0.6364027777777778,
+  "text": "0.636"
+ },
+ "FULatSDEDenseAUC": {
+  "value": 0.7225138888888889,
+  "text": "0.723"
+ },
+ "FUPPOmatchedDenseAUC": {
+  "value": 0.8041222222222221,
+  "text": "0.804"
+ },
+ "FUDenseDiff": {
+  "value": -0.08160833333333317,
+  "text": "-0.082"
+ },
+ "FUDenseDiffLo": {
+  "value": -0.12688055555555555,
+  "text": "-0.127"
+ },
+ "FUDenseDiffHi": {
+  "value": -0.02525277777777779,
+  "text": "-0.025"
+ },
+ "FUDensePImprove": {
+  "value": 0.04,
+  "text": "0.04"
+ },
+ "FUPPOsmallHoldOneAUC": {
+  "value": 0.5357305555555555,
+  "text": "0.536"
+ },
+ "FULatSDEHoldOneAUC": {
+  "value": 0.6077055555555555,
+  "text": "0.608"
+ },
+ "FUPPOmatchedHoldOneAUC": {
+  "value": 0.7630722222222223,
+  "text": "0.763"
+ },
+ "FUHoldOneDiff": {
+  "value": -0.15536666666666676,
+  "text": "-0.155"
+ },
+ "FUHoldOneDiffLo": {
+  "value": -0.22793611111111123,
+  "text": "-0.228"
+ },
+ "FUHoldOneDiffHi": {
+  "value": -0.08126944444444428,
+  "text": "-0.081"
+ },
+ "FUHoldOnePImprove": {
+  "value": 0.0,
+  "text": "0.00"
+ },
+ "FUPPOsmallHoldTenAUC": {
+  "value": 0.5163111111111112,
+  "text": "0.516"
+ },
+ "FULatSDEHoldTenAUC": {
+  "value": 0.5608472222222223,
+  "text": "0.561"
+ },
+ "FUPPOmatchedHoldTenAUC": {
+  "value": 0.7902,
+  "text": "0.790"
+ },
+ "FUHoldTenDiff": {
+  "value": -0.22935277777777774,
+  "text": "-0.229"
+ },
+ "FUHoldTenDiffLo": {
+  "value": -0.2789027777777777,
+  "text": "-0.279"
+ },
+ "FUHoldTenDiffHi": {
+  "value": -0.14156944444444441,
+  "text": "-0.142"
+ },
+ "FUHoldTenPImprove": {
+  "value": 0.0,
+  "text": "0.00"
+ },
+ "FUPPOsmallHoldTwentyFiveAUC": {
+  "value": 0.45020277777777773,
+  "text": "0.450"
+ },
+ "FULatSDEHoldTwentyFiveAUC": {
+  "value": 0.49337222222222216,
+  "text": "0.493"
+ },
+ "FUPPOmatchedHoldTwentyFiveAUC": {
+  "value": 0.7151611111111111,
+  "text": "0.715"
+ },
+ "FUHoldTwentyFiveDiff": {
+  "value": -0.22178888888888898,
+  "text": "-0.222"
+ },
+ "FUHoldTwentyFiveDiffLo": {
+  "value": -0.30004166666666665,
+  "text": "-0.300"
+ },
+ "FUHoldTwentyFiveDiffHi": {
+  "value": -0.13363055555555547,
+  "text": "-0.134"
+ },
+ "FUHoldTwentyFivePImprove": {
+  "value": 0.0,
+  "text": "0.00"
+ },
+ "FUNConditionsAbove": {
+  "value": 0.0,
+  "text": "0"
+ },
+ "FUNRuns": {
+  "value": 20.0,
+  "text": "20"
+ },
+ "FUComputeHours": {
+  "value": 28.517003221909203,
+  "text": "28.5"
  }
 }

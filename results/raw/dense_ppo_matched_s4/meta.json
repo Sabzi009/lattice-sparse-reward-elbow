@@ -1,0 +1,25 @@
+{
+ "run_id": "dense_ppo_matched_s4",
+ "seed": 4,
+ "total_timesteps": 600000,
+ "started_utc": "2026-12-14T13:06:38.360555+00:00",
+ "git_commit": "5d8bfa1a88ba50fdf259e3d4bef8f3618e8414fa",
+ "git_uncommitted_changes": false,
+ "python": "3.11.18",
+ "platform": "macOS-26.1-arm64-arm-64bit",
+ "machine": "arm64",
+ "processor": "arm",
+ "cpu_count": 12,
+ "packages": {
+  "myosuite": "3.1.0",
+  "mujoco": "3.17.0",
+  "gymnasium": "1.2.3",
+  "stable-baselines3": "2.9.2",
+  "sb3-contrib": "2.9.2",
+  "torch": "2.15.0",
+  "numpy": "2.4.6"
+ },
+ "train_seconds": 4950.803168058395,
+ "finished_utc": "2026-12-14T14:29:17.511219+00:00",
+ "total_seconds": 4952.7944757938385
+}

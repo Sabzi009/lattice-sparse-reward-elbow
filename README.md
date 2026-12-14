@@ -102,9 +102,22 @@ Lattice only at initialisation.
 
 ## Generative AI acknowledgement and collaboration
 
-TO COMPLETE (Section 14 of the brief): each tool's name and version, publisher, URL, and what it was used
-for, followed by the statement that the submitted work is my own and that every reported result comes
-from my own logged runs.
+I used **Claude** (Claude Opus 5.5; Anthropic; https://claude.ai) throughout this project: to brainstorm
+and refine the project idea, to write and debug the code (the port of the Lattice code to current library
+versions, the reward wrappers, the training, evaluation and analysis scripts, and the tests), to search the
+literature and check the references, and to draft and edit the text of the paper, which I then reviewed and
+revised.
+
+Agents, plugins and connections (Section 14 of the brief): Claude was used through the **Claude desktop
+app** (built by Anthropic, obtained from https://claude.ai/download). Its built-in connections let it read
+and edit files in this project folder, check on training runs from a sandboxed shell on my computer, and
+read the coursework support website in a built-in browser. No passwords, credentials or personal data were
+given to it.
+
+I launched every training run myself on my own computer; the raw logs are in `results/raw/`. No
+collaboration with other students.
+
+I confirm that the submitted work is my own and that every reported result comes from my own logged runs.
 
 ## Citation and licence
 

@@ -353,6 +353,10 @@ def noise_numbers(A, noise_rows):
             A.num(f"{MACRO_METHOD[m]}Noise{tag}", iqm(v), f"{iqm(v):.3f}")
             A.num(f"{MACRO_METHOD[m]}Noise{tag}Min", v.min(), f"{v.min():.3f}")
             A.num(f"{MACRO_METHOD[m]}Noise{tag}Max", v.max(), f"{v.max():.3f}")
+            c = np.array([float(r[f"{stage}_mean_abs_corr"]) for r in rows])
+            A.num(f"{MACRO_METHOD[m]}Corr{tag}", iqm(c), f"{iqm(c):.3f}")
+            A.num(f"{MACRO_METHOD[m]}Corr{tag}Min", c.min(), f"{c.min():.3f}")
+            A.num(f"{MACRO_METHOD[m]}Corr{tag}Max", c.max(), f"{c.max():.3f}")
 
 
 # ------------------------------------------------------------------ exploratory follow-up (Addendum A)
@@ -544,6 +548,7 @@ def main():
     paper_lines = {"PPO": (ref["values"]["PPO"]["solved"], P.BLUE), "Lattice": (ref["values"]["Lattice"]["solved"], P.ORANGE)}
     for files, inputs in (
         (P.fig_reward_conditions(fd), "none (schematic)"),
+        (P.fig_method(fd), "none (schematic)"),
         (P.fig_reproduction(runs, fd, paper_lines), "results/raw/dense_*; docs/paper_reference_values.yaml"),
         (P.fig_learning_curves(runs, fd), "results/raw/*/eval_curve.csv"),
         (P.fig_hypothesis(runs, fd, "auc"), "results/raw/*/eval_curve.csv"),

@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-14T12:43:46.968649+00:00",
+ "built_utc": "2026-12-14T18:23:36.425334+00:00",
  "incomplete": false,
  "raw_results_fingerprint": "c2ba2a647e98",
  "assets": {
@@ -115,11 +115,43 @@
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw"
   },
+  "results/tables/followup.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/followup_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/followup.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/summary/followup.md": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*"
+  },
+  "figures/fig_followup.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*; results/derived/policy_noise.csv"
+  },
+  "figures/fig_followup.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*; results/derived/policy_noise.csv"
+  },
   "figures/fig_reward_conditions.pdf": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "none (schematic)"
   },
   "figures/fig_reward_conditions.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "none (schematic)"
+  },
+  "figures/fig_method.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "none (schematic)"
+  },
+  "figures/fig_method.png": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "none (schematic)"
   },
