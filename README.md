@@ -2,7 +2,7 @@
 
 BIOE70077 Reinforcement Learning for Bioengineers, coursework (2026-27).
 
-> Status: main study in progress. Sections marked TO COMPLETE are filled in once all runs have finished.
+> Status: complete. This repository matches the submitted paper at tag `v1.0-submission`.
 
 ## Coursework task
 
@@ -37,7 +37,7 @@ conda create -y -n lattice-sparse python=3.11
 conda activate lattice-sparse
 pip install -r requirements.txt            # direct dependencies
 # exact versions used for every reported run: environment.lock.txt (pip freeze)
-python -m pytest -q tests                  # 12 tests, about 30 s
+python -m pytest -q tests                  # 13 tests, about 40 s
 ```
 
 ## Data and environment setup
@@ -53,7 +53,8 @@ fixed start pose (`reset_type="init"`).
 | Pilot (design only, not reported as results) | `bash scripts/run_pilot.sh` | 100 |
 | One run | `python scripts/train.py --config configs/dense_ppo.yaml --seed 0` | |
 | Baseline (reproduction): PPO and Lattice, dense reward | `python scripts/run_experiments.py --only dense_` | 0-4 |
-| Full study (16 configs x 5 seeds = 80 runs) | `caffeinate -i python scripts/run_experiments.py --parallel 10` | 0-4 |
+| Full study: 16 main configs x 5 seeds = 80 runs, plus the 4 follow-up configs = 20 runs | `caffeinate -i python scripts/run_experiments.py --parallel 10` | 0-4 |
+| Exploratory follow-up only (Addendum A of `docs/PREREGISTRATION.md`) | `caffeinate -i python scripts/run_experiments.py --parallel 10 --only ppo_matched` | 0-4 |
 
 Every hyperparameter is in `configs/` (one file per condition) and `src/elbow/agents.py` (the authors'
 Elbow Pose settings, shared by all conditions). `scripts/run_experiments.py` skips finished runs, so it
@@ -65,22 +66,37 @@ versions, hardware, git commit, wall time), episode logs, `eval_curve.csv`, `exp
 
 ## Expected runtime and hardware
 
-TO COMPLETE from `results/tables/compute.tex`. Pilot: about 57 to 66 minutes per run with five runs in
-parallel on an Apple Silicon MacBook Pro (12 CPU threads), one CPU thread per run.
+Apple Silicon MacBook Pro (12 CPU threads), CPU only, one thread per run and ten runs in parallel. One run of
+600,000 steps took 87 minutes (median; range 80 to 129). The 80 main runs used 123.8 CPU-hours and took
+about 13 hours of wall time; the 20 follow-up runs used 28.5 CPU-hours. Full figures:
+`results/tables/compute.tex`. Rebuilding the figures, tables and numbers from the raw results takes under a
+minute.
 
 ## Regenerating the figures and tables
+
+From a fresh copy of this repository (no trained models needed):
+
+```bash
+python scripts/build_paper_assets.py
+```
+
+rebuilds every figure, table and in-text number from the committed raw results and the committed policy
+analyses (`results/derived/`). This was checked on a fresh clone: all 433 numbers matched the submitted
+paper exactly.
+
+With the trained models downloaded (see below),
 
 ```bash
 bash scripts/make_all_paper_assets.sh
 ```
 
-runs the tests, the policy analyses (`scripts/analyse_policies.py`), builds every figure, table and
+also reruns the tests, the policy analyses (`scripts/analyse_policies.py`), builds every figure, table and
 in-text number (`scripts/build_paper_assets.py`), and renders the arm (`scripts/render_arm.py`). The build
 stops if any run is missing or invalid (`results/summary/integrity.md`).
 
 | In the paper | File | Made by |
 |---|---|---|
-| Figures 1-7 | `figures/*.pdf`, `figures/arm/*.pdf` | build_paper_assets.py, render_arm.py |
+| Figures 1-10 | `figures/*.pdf`, `figures/arm/*.pdf` | build_paper_assets.py, render_arm.py |
 | Tables | `results/tables/*.tex` (and `.csv` with full precision) | build_paper_assets.py |
 | Every number in the text | `results/summary/numbers.tex` (LaTeX macros) | build_paper_assets.py |
 | Hypothesis verdicts | `results/summary/hypotheses.md` | build_paper_assets.py |
@@ -91,14 +107,27 @@ reported (`results/tables/main_results.csv`, `main_results_mean_sd.tex`).
 
 ## Trained models and video
 
-TO COMPLETE: link to where `model.zip` files are hosted (not included, per the brief) and to the videos.
+The 105 trained models (100 reported runs and 5 pilot runs) are too large for git (980 MB). They are attached
+to the release that matches the submission:
+https://github.com/Sabzi009/lattice-sparse-reward-elbow/releases/tag/v1.0-submission
+
+Download `trained_models.zip` and unzip it in the repository folder; each `model.zip` lands in its run's
+folder under `results/raw/`. Videos of one evaluation episode for every method (dense and hold-25 rewards)
+are in `figures/arm/` (`*.mp4`), made with `scripts/render_arm.py`.
 
 ## Known limitations
 
-TO COMPLETE. Known so far: one task with one joint; simulated muscles; current MyoSuite/MuJoCo rather
-than the paper's 1.2.4/2.1 (differences documented in docs/PORTING.md); the paper's energy measure is not
-defined, so energy is compared only qualitatively; the small-noise PPO is matched to state-dependent
-Lattice only at initialisation.
+- One task with one joint and six muscles; the multi-joint tasks where Lattice helped were not tested.
+- Simulated muscles, with MyoSuite's simplified muscle model.
+- Current MyoSuite 3.1.0 and MuJoCo 3.17.0 rather than the paper's 1.2.4 and 2.1 (differences documented
+  in docs/PORTING.md); the reproduction matched the paper's solved fractions closely.
+- Five seeds per condition, so the hold-25 confidence intervals are wide and H2 is inconclusive rather than
+  negative.
+- The Lattice paper does not define its energy measure, so effort (mean activation) is compared only
+  qualitatively.
+- The small-noise PPO matches the state-dependent Lattice's noise only at the start of training, and the
+  follow-up only at the end; the follow-up is exploratory.
+- Hold-k is one form of sparse reward; every run used the authors' budget of 600,000 steps.
 
 ## Generative AI acknowledgement and collaboration
 
@@ -110,14 +139,26 @@ revised.
 
 Agents, plugins and connections (Section 14 of the brief): Claude was used through the **Claude desktop
 app** (built by Anthropic, obtained from https://claude.ai/download). Its built-in connections let it read
-and edit files in this project folder, check on training runs from a sandboxed shell on my computer, and
-read the coursework support website in a built-in browser. No passwords, credentials or personal data were
+and edit files in this project folder, check on training runs and run the analysis scripts that build the figures,
+tables and paper from my logged runs, from a sandboxed shell on my computer, and read the coursework
+support website in a built-in browser. No passwords, credentials or personal data were
 given to it.
 
 I launched every training run myself on my own computer; the raw logs are in `results/raw/`. No
 collaboration with other students.
 
 I confirm that the submitted work is my own and that every reported result comes from my own logged runs.
+
+## Submission packaging
+
+```bash
+bash scripts/make_submission.sh
+```
+
+after the final commit: checks the tests and that the repository is clean, tags `v1.0-submission`, builds
+`dist/Saba_Martin_supplementary.zip` (an exact copy of the tagged repository: code, configs, raw results and
+logs, figures, tables, docs, this README) and `dist/trained_models.zip`, and prints the command that
+publishes the release with the models.
 
 ## Citation and licence
 
