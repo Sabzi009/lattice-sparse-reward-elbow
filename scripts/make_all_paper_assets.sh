@@ -5,8 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "1/4  Unit and pipeline tests"
 python -m pytest -q tests
-echo "2/4  Policy analyses (noise structure, reference baselines)"
+echo "2/4  Policy analyses (noise structure, latent noise share, reference baselines)"
 python scripts/analyse_policies.py
+python scripts/analyse_latent_share.py
 echo "3/4  Figures, tables, numbers, hypotheses (stops if any run is missing or invalid)"
 python scripts/build_paper_assets.py
 echo "4/4  Arm renderings (seed 0, evaluation episode 1, every method; dense and hold-25)"

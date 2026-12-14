@@ -85,11 +85,15 @@ def median_seed_run(rs):
 
 
 # ---------------------------------------------------------------- Figure: task and reward conditions
-def fig_reward_conditions(out: Path, window_deg=10.0):
-    """Schematic: one illustrative elbow-angle trace and the reward each condition would give it."""
+def fig_reward_conditions(out: Path, window_deg=10.0, target_deg=70.0):
+    """Schematic: one illustrative elbow-angle trace and the reward each condition would give it.
+
+    The trace starts at the fixed start pose (0 deg), heads for `target_deg` (the target of the episode in the
+    top panel of Fig. 1), overshoots by about 15 deg, leaving the window once, and then settles."""
     t = np.arange(100) * 0.02
-    target = 70.0
-    angle = target + 40 * np.exp(-t / 0.25) * np.cos(2 * np.pi * 1.6 * t)  # an illustrative approach
+    target = float(target_deg)
+    tau = 0.3125 / np.log(target / 15.0)          # first peak (t = 0.3125 s) overshoots by 15 deg
+    angle = target * (1 - np.exp(-t / tau) * np.cos(2 * np.pi * 1.6 * t))
     dist = np.abs(angle - target)
     inside = dist < window_deg
     streak = np.zeros_like(t, dtype=int)
@@ -100,7 +104,7 @@ def fig_reward_conditions(out: Path, window_deg=10.0):
     ax.axhspan(target - window_deg, target + window_deg, color="#d8e8fb", lw=0)
     ax.axhline(target, color="#7aa9dd", lw=0.6)
     ax.plot(t, angle, color="#333333", lw=1.0)
-    ax.text(t[-1], target + window_deg + 2, "target window (10 deg)", ha="right", va="bottom", fontsize=6, color="#4a7fbf")
+    ax.text(t[-1], target - window_deg - 3, "target window (10 deg)", ha="right", va="top", fontsize=6, color="#4a7fbf")
     _style(ax, None, "Elbow angle (deg)")
     ax = axes[1]
     dense = -np.radians(dist) + inside
@@ -271,8 +275,9 @@ def fig_exploration(runs, out: Path, cond="hold25"):
     methods = [m for m in METHODS if (cond, m) in runs]
     if not methods:
         return []
-    fig = plt.figure(figsize=(FULL, 2.05))
-    gs = fig.add_gridspec(1, len(methods) + 2, width_ratios=[1] * len(methods) + [0.25, 1.35], wspace=0.3)
+    fig = plt.figure(figsize=(FULL, 1.8))
+    gs = fig.add_gridspec(1, len(methods) + 2, width_ratios=[1] * len(methods) + [0.25, 1.35], wspace=0.3,
+                          top=0.8)
     for j, m in enumerate(methods):
         ax = fig.add_subplot(gs[0, j])
         r = median_seed_run(runs[(cond, m)])
@@ -304,7 +309,7 @@ def fig_exploration(runs, out: Path, cond="hold25"):
     ax.set_ylim(0, 1.02)
     _style(ax, "Steps (thousands)", "Fraction of training episodes\nreaching the target (IQM)")
     fig.legend(handles=_legend_handles(methods), loc="upper center", ncol=len(methods), frameon=False,
-               bbox_to_anchor=(0.5, 1.1), fontsize=6)
+               bbox_to_anchor=(0.5, 1.04), fontsize=6)
     return _save(fig, out, f"fig_exploration_{cond}")
 
 
@@ -354,7 +359,7 @@ def fig_effort_noise(runs, out: Path, noise_rows: list[dict] | None):
         ax.set_xticks(range(len(methods)), [short[m] for m in methods], fontsize=5.5)
         _style(ax, None, "Mean |correlation| of\nexploration noise between muscles")
         ax.set_ylim(0, ax.get_ylim()[1] * 1.4)
-        ax.text(0.02, 0.98, "light = untrained, dark = trained\n* 0 by construction (independent noise)",
+        ax.text(0.02, 0.98, "light = untrained, dark = trained\n* exactly 0 (independent noise)",
                 transform=ax.transAxes, fontsize=5, va="top")
     return _save(fig, out, "fig_effort_noise")
 
@@ -364,7 +369,7 @@ def fig_trajectories(runs, out: Path, cond="dense", episode=1):
     methods = [m for m in METHODS if (cond, m) in runs]
     if not methods:
         return []
-    fig, axes = plt.subplots(2, len(methods), figsize=(FULL, 2.5), sharex=True, squeeze=False)
+    fig, axes = plt.subplots(2, len(methods), figsize=(FULL, 2.2), sharex=True, squeeze=False)
     for j, m in enumerate(methods):
         r = median_seed_run(runs[(cond, m)])
         tr = r.traj
@@ -383,7 +388,7 @@ def fig_trajectories(runs, out: Path, cond="dense", episode=1):
         ax.set_ylim(0, 1)
         _style(ax, "Time (s)", "Activation" if j == 0 else None)
     fig.legend(*axes[1][0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False,
-               bbox_to_anchor=(0.5, -0.1))
+               bbox_to_anchor=(0.5, -0.17))
     return _save(fig, out, f"fig_trajectories_{cond}")
 
 

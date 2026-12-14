@@ -30,5 +30,6 @@ Decision rules are those in docs/PREREGISTRATION.md. Primary metric: AUC; second
   - |noise effect| > |structure effect|: True
 
 (a) noise effect on AUC CI above 0: True; (b) noise effect on effort CI above 0: True; (c) |structure effect| < noise effect: True
+Extra (not pre-registered): margin of (c), noise effect - |structure effect| = 0.206 [0.170, 0.228]
 
 **Verdict H3: SUPPORTED**

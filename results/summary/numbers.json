@@ -1543,6 +1543,18 @@
   "value": 0.6672860851588492,
   "text": "0.667"
  },
+ "HThreeMarginDense": {
+  "value": 0.20592500000000002,
+  "text": "0.206"
+ },
+ "HThreeMarginDenseLo": {
+  "value": 0.17023333333333335,
+  "text": "0.170"
+ },
+ "HThreeMarginDenseHi": {
+  "value": 0.22777222222222226,
+  "text": "0.228"
+ },
  "PPONoiseInit": {
   "value": 1.0,
   "text": "1.000"
@@ -1783,6 +1795,134 @@
   "value": 0.0,
   "text": "0.000"
  },
+ "LatSDENoiseTrainedDense": {
+  "value": 0.11365031202634175,
+  "text": "0.114"
+ },
+ "LatSDENoiseTrainedHoldOne": {
+  "value": 0.1670947919289271,
+  "text": "0.167"
+ },
+ "LatSDENoiseTrainedHoldTen": {
+  "value": 0.1484088897705078,
+  "text": "0.148"
+ },
+ "LatSDENoiseTrainedHoldTwentyFive": {
+  "value": 0.14467295010884604,
+  "text": "0.145"
+ },
+ "LatSDENoiseEffortRho": {
+  "value": 0.1819548872180451,
+  "text": "0.18"
+ },
+ "LatLatentShareInit": {
+  "value": 0.250690883398056,
+  "text": "0.251"
+ },
+ "LatLatentShareInitMin": {
+  "value": 0.2491898238658905,
+  "text": "0.249"
+ },
+ "LatLatentShareInitMax": {
+  "value": 0.253090500831604,
+  "text": "0.253"
+ },
+ "LatLatentCorrInit": {
+  "value": 0.05044330321252346,
+  "text": "0.050"
+ },
+ "LatLatentCorrInitMin": {
+  "value": 0.04067821428179741,
+  "text": "0.041"
+ },
+ "LatLatentCorrInitMax": {
+  "value": 0.058179378509521484,
+  "text": "0.058"
+ },
+ "LatLatentShareTrained": {
+  "value": 0.223410402238369,
+  "text": "0.223"
+ },
+ "LatLatentShareTrainedMin": {
+  "value": 0.13739755749702454,
+  "text": "0.137"
+ },
+ "LatLatentShareTrainedMax": {
+  "value": 0.3037365972995758,
+  "text": "0.304"
+ },
+ "LatLatentCorrTrained": {
+  "value": 0.22138035893440247,
+  "text": "0.221"
+ },
+ "LatLatentCorrTrainedMin": {
+  "value": 0.1112562045454979,
+  "text": "0.111"
+ },
+ "LatLatentCorrTrainedMax": {
+  "value": 0.5029184222221375,
+  "text": "0.503"
+ },
+ "LatSDELatentShareInit": {
+  "value": 0.2531489610671997,
+  "text": "0.253"
+ },
+ "LatSDELatentShareInitMin": {
+  "value": 0.24484170973300934,
+  "text": "0.245"
+ },
+ "LatSDELatentShareInitMax": {
+  "value": 0.25694897770881653,
+  "text": "0.257"
+ },
+ "LatSDELatentCorrInit": {
+  "value": 0.048211201280355456,
+  "text": "0.048"
+ },
+ "LatSDELatentCorrInitMin": {
+  "value": 0.039690349251031876,
+  "text": "0.040"
+ },
+ "LatSDELatentCorrInitMax": {
+  "value": 0.06101479381322861,
+  "text": "0.061"
+ },
+ "LatSDELatentShareTrained": {
+  "value": 0.1996980518102646,
+  "text": "0.200"
+ },
+ "LatSDELatentShareTrainedMin": {
+  "value": 0.1566270887851715,
+  "text": "0.157"
+ },
+ "LatSDELatentShareTrainedMax": {
+  "value": 0.24101965129375458,
+  "text": "0.241"
+ },
+ "LatSDELatentCorrTrained": {
+  "value": 0.13775619268417358,
+  "text": "0.138"
+ },
+ "LatSDELatentCorrTrainedMin": {
+  "value": 0.09116388112306595,
+  "text": "0.091"
+ },
+ "LatSDELatentCorrTrainedMax": {
+  "value": 0.19782011210918427,
+  "text": "0.198"
+ },
+ "LatentNRuns": {
+  "value": 40.0,
+  "text": "40"
+ },
+ "LatentShareFellN": {
+  "value": 38.0,
+  "text": "38"
+ },
+ "LatentCorrRoseN": {
+  "value": 40.0,
+  "text": "40"
+ },
  "FUPPOsmallDenseAUC": {
   "value": 0.6364027777777778,
   "text": "0.636"
@@ -1898,6 +2038,14 @@
  "FUNConditionsAbove": {
   "value": 0.0,
   "text": "0"
+ },
+ "MatchedNoiseTarget": {
+  "value": 0.143,
+  "text": "0.143"
+ },
+ "MatchedLogStd": {
+  "value": -1.94,
+  "text": "-1.94"
  },
  "FUNRuns": {
   "value": 20.0,

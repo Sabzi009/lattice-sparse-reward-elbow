@@ -26,7 +26,7 @@ noise **structure** from noise **magnitude**. Hypotheses and decision rules are 
 
 | Inherited, unchanged | Inherited, adapted | My own |
 |---|---|---|
-| `third_party/lattice_original/` (authors' code); MyoSuite task and model; Stable-Baselines3 / SB3-Contrib | `src/lattice_port/`: Lattice's distribution and policy files, one import line changed to run on current SB3 and MyoSuite ([docs/PORTING.md](docs/PORTING.md) documents and tests the equivalence) | Hold-k reward conditions (`src/elbow/env.py`); the small-noise PPO control; config-driven training with full run records (`scripts/train.py`); fixed-target evaluation (`src/elbow/evaluation.py`); exploration and noise-structure analyses (`src/elbow/callbacks.py`, `scripts/analyse_policies.py`); statistics and every figure and table (`src/elbow/analysis.py`, `src/elbow/plotting.py`, `scripts/build_paper_assets.py`); tests (`tests/`) |
+| `third_party/lattice_original/` (authors' code); MyoSuite task and model; Stable-Baselines3 / SB3-Contrib | `src/lattice_port/`: Lattice's distribution and policy files, one import line changed to run on current SB3 and MyoSuite ([docs/PORTING.md](docs/PORTING.md) documents and tests the equivalence) | Hold-k reward conditions (`src/elbow/env.py`); the small-noise PPO control; config-driven training with full run records (`scripts/train.py`); fixed-target evaluation (`src/elbow/evaluation.py`); exploration and noise-structure analyses (`src/elbow/callbacks.py`, `scripts/analyse_policies.py`, `scripts/analyse_latent_share.py`); statistics and every figure and table (`src/elbow/analysis.py`, `src/elbow/plotting.py`, `scripts/build_paper_assets.py`); tests (`tests/`) |
 
 ## Installation
 
@@ -90,7 +90,8 @@ With the trained models downloaded (see below),
 bash scripts/make_all_paper_assets.sh
 ```
 
-also reruns the tests, the policy analyses (`scripts/analyse_policies.py`), builds every figure, table and
+also reruns the tests, the policy analyses (`scripts/analyse_policies.py`, and
+`scripts/analyse_latent_share.py` for the share of Lattice's noise that is correlated), builds every figure, table and
 in-text number (`scripts/build_paper_assets.py`), and renders the arm (`scripts/render_arm.py`). The build
 stops if any run is missing or invalid (`results/summary/integrity.md`).
 

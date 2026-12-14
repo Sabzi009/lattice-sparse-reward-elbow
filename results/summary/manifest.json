@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-14T19:56:19.970889+00:00",
+ "built_utc": "2026-12-14T22:38:31.102847+00:00",
  "incomplete": false,
  "raw_results_fingerprint": "c2ba2a647e98",
  "assets": {
@@ -145,15 +145,15 @@
   },
   "figures/fig_reward_conditions.pdf": {
    "script": "scripts/build_paper_assets.py",
-   "inputs": "none (schematic)"
+   "inputs": "results/raw/dense_ppo_s0 (target only)"
   },
   "figures/fig_reward_conditions.svg": {
    "script": "scripts/build_paper_assets.py",
-   "inputs": "none (schematic)"
+   "inputs": "results/raw/dense_ppo_s0 (target only)"
   },
   "figures/fig_reward_conditions.png": {
    "script": "scripts/build_paper_assets.py",
-   "inputs": "none (schematic)"
+   "inputs": "results/raw/dense_ppo_s0 (target only)"
   },
   "figures/fig_method.pdf": {
    "script": "scripts/build_paper_assets.py",

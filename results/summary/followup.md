@@ -18,3 +18,4 @@ Method `ppo_matched`: PPO with starting noise s.d. 0.143 per muscle (median trai
 - lattice: 1.155 -> 0.848 (n = 20)
 - lattice_sde: 0.034 -> 0.140 (n = 20)
 - ppo_matched: 0.144 -> 0.104 (n = 20)
+- Check: matched value 0.143 equals the median trained noise of the 20 state-dependent Lattice runs (0.1430).

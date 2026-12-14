@@ -131,7 +131,7 @@ used, what each helped with; statement that every result comes from your own log
 ## 6. Mandatory requirements (S4: a missing item drops that criterion to the lowest band)
 
 - [x] Source paper and repository cited, start commit recorded (846d02f) - README, Methodology
-- [x] Coursework task / hypothesis stated - Introduction, docs/PREREGISTRATION.md
+- [x] Coursework task / hypothesis stated - Introduction; H1-H3 with decision rules and the pre-registration commit in Section IV; docs/PREREGISTRATION.md
 - [x] Working baseline - dense PPO runs
 - [x] Reproduction or justified scaled reproduction - Fig 2, Table reproduction
 - [x] Well-delimited contribution distinct from the original - Methodology, PORTING.md

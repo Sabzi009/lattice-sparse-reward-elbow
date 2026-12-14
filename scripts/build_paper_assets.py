@@ -36,7 +36,8 @@ import yaml  # noqa: E402
 from elbow import plotting as P  # noqa: E402
 from elbow.agents import AUTHOR_PPO_KWARGS  # noqa: E402
 from elbow.analysis import (CONDITIONS, FOLLOWUP_METHODS, MATCHED_NOISE_SD, METHODS, METRICS,  # noqa: E402
-                            NOISE_PAIRS, STRUCTURE_PAIRS, check_integrity, compare, iqm, load_runs, split_runs,
+                            N_BOOT, NOISE_PAIRS, STRUCTURE_PAIRS, _boot_iqm, check_integrity, compare, iqm, load_runs,
+                            split_runs,
                             summarise, training_code_identical, trend, values)
 
 MACRO_METHOD = {"ppo": "PPO", "ppo_small": "PPOsmall", "lattice": "Lat", "lattice_sde": "LatSDE",
@@ -346,12 +347,60 @@ def hypotheses(A, runs):
             verdict = "SUPPORTED" if ok else "NOT SUPPORTED"
             lines += ["", f"(a) noise effect on AUC CI above 0: {a['lo'] > 0}; (b) noise effect on effort CI above 0: "
                       f"{b['lo'] > 0}; (c) |structure effect| < noise effect: {abs(c['diff']) < a['diff']}"]
+            # Not part of the pre-registered rule, which compares the two point estimates in (c): the margin
+            # noise effect - |structure effect|, with a bootstrap CI that resamples the shared small-noise PPO
+            # cell once per resample.
+            mg = _h3_margin(xs, xl, xsd)
+            for k, v in (("", mg["diff"]), ("Lo", mg["lo"]), ("Hi", mg["hi"])):
+                A.num(f"HThreeMarginDense{k}", v, f"{v:.3f}")
+            lines += [f"Extra (not pre-registered): margin of (c), noise effect - |structure effect| = {mg['diff']:.3f} "
+                      f"[{mg['lo']:.3f}, {mg['hi']:.3f}]"]
         else:
             verdict = f"NO VERDICT (fewer than {MIN_SEEDS_FOR_VERDICT} seeds per cell)"
         lines += ["", f"**Verdict H3: {verdict}**"]
     (A.sum_dir / "hypotheses.md").write_text("\n".join(lines) + "\n")
     A.record(["results/summary/hypotheses.md"], "results/raw")
 
+
+
+def fig1_target(runs) -> float:
+    """Target angle (deg) of the episode drawn at the top of Fig. 1 (dense PPO, seed 0, evaluation episode 1)."""
+    r0 = next((r for r in runs.get(("dense", "ppo"), []) if r.seed == 0), None)
+    try:
+        return float(np.degrees(r0.traj["target"][1]))
+    except Exception:
+        return 70.0
+
+
+def latsde_noise_by_condition(A, runs, noise_rows):
+    """Trained noise of the state-dependent Lattice per reward condition, and its rank correlation with effort."""
+    if not noise_rows:
+        return
+    from scipy.stats import spearmanr
+    noise, effort = [], []
+    for c in CONDITIONS:
+        rows = {int(r["seed"]): float(r["trained_noise_sd"]) for r in noise_rows
+                if r["method"] == "lattice_sde" and r["condition"] == c}
+        if not rows:
+            continue
+        v = np.array(list(rows.values()))
+        A.num(f"LatSDENoiseTrained{MACRO_COND[c]}", iqm(v), f"{iqm(v):.3f}")
+        for r in runs.get((c, "lattice_sde"), []):
+            if r.seed in rows:
+                noise.append(rows[r.seed]); effort.append(values({(c, "x"): [r]}, c, "x", "effort")[0])
+    if len(noise) >= 5:
+        rho = float(spearmanr(noise, effort).correlation)
+        A.num("LatSDENoiseEffortRho", rho, f"{rho:.2f}")
+
+
+def _h3_margin(xs, xl, xsd, n=N_BOOT, seed=0) -> dict:
+    """(IQM(xl) - IQM(xs)) - |IQM(xsd) - IQM(xs)| with a 95% percentile bootstrap CI over seeds."""
+    xs, xl, xsd = (np.asarray(v, float) for v in (xs, xl, xsd))
+    rng = np.random.default_rng(seed)
+    bs, bl, bsd = (_boot_iqm(v, n, rng) for v in (xs, xl, xsd))
+    b = (bl - bs) - np.abs(bsd - bs)
+    return {"diff": (iqm(xl) - iqm(xs)) - abs(iqm(xsd) - iqm(xs)),
+            "lo": float(np.percentile(b, 2.5)), "hi": float(np.percentile(b, 97.5))}
 
 
 # ------------------------------------------------------------------ noise size before and after training
@@ -372,6 +421,38 @@ def noise_numbers(A, noise_rows):
             A.num(f"{MACRO_METHOD[m]}Corr{tag}", iqm(c), f"{iqm(c):.3f}")
             A.num(f"{MACRO_METHOD[m]}Corr{tag}Min", c.min(), f"{c.min():.3f}")
             A.num(f"{MACRO_METHOD[m]}Corr{tag}Max", c.max(), f"{c.max():.3f}")
+
+
+def latent_share_numbers(A, share_rows, noise_rows):
+    """How much of Lattice's noise is the correlated latent part (scripts/analyse_latent_share.py).
+
+    Share = latent variance / total variance per muscle; latent-only correlation = correlation the latent
+    term alone would give. Pooled over conditions and seeds, like noise_numbers. Skipped if the file is
+    missing (it needs the trained models). Checks that its total correlation equals policy_noise.csv."""
+    if not share_rows:
+        return
+    if noise_rows:
+        ref = {r["run"]: r for r in noise_rows}
+        for r in share_rows:
+            for stage in ("untrained", "trained"):
+                d = abs(float(r[f"{stage}_total_corr"]) - float(ref[r["run"]][f"{stage}_mean_abs_corr"]))
+                if d > 1e-6:
+                    sys.exit(f"latent_share.csv and policy_noise.csv disagree for {r['run']} ({stage}): {d}")
+    for m in ("lattice", "lattice_sde"):
+        rows = [r for r in share_rows if r["method"] == m]
+        if not rows:
+            continue
+        for stage, tag in (("untrained", "Init"), ("trained", "Trained")):
+            for col, name in (("latent_share", "LatentShare"), ("latent_only_corr", "LatentCorr")):
+                v = np.array([float(r[f"{stage}_{col}"]) for r in rows])
+                A.num(f"{MACRO_METHOD[m]}{name}{tag}", iqm(v), f"{iqm(v):.3f}")
+                A.num(f"{MACRO_METHOD[m]}{name}{tag}Min", v.min(), f"{v.min():.3f}")
+                A.num(f"{MACRO_METHOD[m]}{name}{tag}Max", v.max(), f"{v.max():.3f}")
+    fell = sum(float(r["trained_latent_share"]) < float(r["untrained_latent_share"]) for r in share_rows)
+    rose = sum(float(r["trained_latent_only_corr"]) > float(r["untrained_latent_only_corr"]) for r in share_rows)
+    A.num("LatentNRuns", len(share_rows), str(len(share_rows)))
+    A.num("LatentShareFellN", fell, str(fell))
+    A.num("LatentCorrRoseN", rose, str(rose))
 
 
 # ------------------------------------------------------------------ exploratory follow-up (Addendum A)
@@ -438,7 +519,18 @@ def followup(A, main_runs, fu_runs, noise_rows, problems):
                 t = iqm(np.array([float(r["trained_noise_sd"]) for r in r_]))
                 lines.append(f"- {m}: {u:.3f} -> {t:.3f} (n = {len(r_)})")
     A.num("FUNConditionsAbove", above, str(above))
+    A.num("MatchedNoiseTarget", MATCHED_NOISE_SD, f"{MATCHED_NOISE_SD:.3f}")
     all_fu = [r for v in fu_runs.values() for r in v]
+    log_stds = {float(r.config.get("log_std_init", 0.0)) for r in all_fu}
+    if len(log_stds) == 1:
+        v = log_stds.pop()
+        A.num("MatchedLogStd", v, f"{v:.2f}")
+    sde = [float(r["trained_noise_sd"]) for r in noise_rows or [] if r["method"] == "lattice_sde"]
+    if sde:  # record whether the matched value is what Addendum A says it is
+        med = float(np.median(sde))
+        ok = abs(med - MATCHED_NOISE_SD) <= 5e-4
+        lines.append(f"- Check: matched value {MATCHED_NOISE_SD} {'equals' if ok else 'DIFFERS FROM'} the median "
+                     f"trained noise of the {len(sde)} state-dependent Lattice runs ({med:.4f}).")
     A.num("FUNRuns", len(all_fu), str(len(all_fu)))
     mins = [r.meta.get("total_seconds", 0) / 60 for r in all_fu]
     if mins:
@@ -548,6 +640,9 @@ def main():
     table_literature(A, ROOT / "docs" / "literature_table.csv")
     hypotheses(A, runs)
     noise_numbers(A, noise_rows)
+    latsde_noise_by_condition(A, runs, noise_rows)
+    share_rows = list(csv.DictReader(open(derived / "latent_share.csv"))) if (derived / "latent_share.csv").exists() else None
+    latent_share_numbers(A, share_rows, noise_rows)
     if fu_runs:
         if fu_problems and not args.allow_incomplete:
             print("Follow-up integrity problems (follow-up assets skipped; main assets built):")
@@ -562,7 +657,7 @@ def main():
     fd = A.fig_dir
     paper_lines = {"PPO": (ref["values"]["PPO"]["solved"], P.BLUE), "Lattice": (ref["values"]["Lattice"]["solved"], P.ORANGE)}
     for files, inputs in (
-        (P.fig_reward_conditions(fd), "none (schematic)"),
+        (P.fig_reward_conditions(fd, target_deg=fig1_target(runs)), "results/raw/dense_ppo_s0 (target only)"),
         (P.fig_method(fd), "none (schematic)"),
         (P.fig_reproduction(runs, fd, paper_lines), "results/raw/dense_*; docs/paper_reference_values.yaml"),
         (P.fig_learning_curves(runs, fd), "results/raw/*/eval_curve.csv"),

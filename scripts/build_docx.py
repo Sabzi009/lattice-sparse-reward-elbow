@@ -9,7 +9,10 @@ are current. The Word template must be at paper/template_word.docx (git-ignored 
 What it does: keeps the template's page setup, styles and two-column layout; numbers sections (I, II, ...),
 subsections (A, B, ...), figures, tables (I, II, ...), equations and references (IEEE order of first citation);
 turns every equation into a native Word equation (via pandoc); puts full-width figures and tables in a
-one-column band; shows every unwritten section as the template's grey guidance text.
+one-column band; keeps each table whole with its caption; shows every unwritten section as the template's grey
+guidance text. If LibreOffice is installed, it lays the document out and holds full-width bands back behind
+more text until they fit, the way LaTeX places floats (see paginate()); it prints the choices as --defer
+flags, so the same layout can be rebuilt without LibreOffice.
 Needs: pandoc on the PATH, and Pillow.
 """
 from __future__ import annotations
@@ -28,7 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WIDE_MODE = "bands"
-NEW_PAGE: set[str] = set()   # full-width floats that must start on a fresh page (see --paginate)
+NEW_PAGE: set[str] = set()   # full-width floats that must start on a fresh page (see paginate())
+DEFER: dict[str, int] = {}   # full-width floats held back by this many extra paragraphs (see paginate())
 
 # page geometry from the template (twips): A4, margins 907, column gap 283
 PAGE_W, MARGIN, GAP = 11906, 907, 283
@@ -418,12 +422,48 @@ def parse_tabular(tex: str) -> list[list[str]]:
     return rows
 
 
+# Times New Roman advance widths (per 1000 em) for the characters tables use; anything else counts as 500
+_TNR = {**{c: 500 for c in "0123456789"}, " ": 250, ".": 250, ",": 250, ":": 278, ";": 278, "(": 333, ")": 333,
+        "[": 333, "]": 333, "-": 333, "\u2212": 564, "%": 833, "/": 278, "'": 180, "|": 200, "\u00d7": 564,
+        **dict(zip("abcdefghijklmnopqrstuvwxyz", [444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778,
+                                                 500, 500, 500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444])),
+        **{c: 667 for c in "ABCDEFGHJKNOQRSTUVXYZ"}, "I": 333, "L": 611, "M": 889, "P": 556, "W": 944}
+
+
+def _text_twips(text: str, size: int) -> int:
+    """Approximate width of `text` set in Times New Roman at `size` half-points, in twips."""
+    return int(sum(_TNR.get(c, 500) for c in text) * size / 100)
+
+
+def table_size(doc: Doc, rows: list[list[str]], total_w: int, size: int, smallest: int) -> int:
+    """The largest font size from `size` down to `smallest` at which no body cell has to wrap; `size` if none."""
+    n_math = len(doc.math)
+    plain = [["".join(x[1] for x in doc.inline(c) if x[0] == "t") for c in r] for r in rows]
+    del doc.math[n_math:]       # measuring only: drop any equations inline() registered
+    ncol = max(len(r) for r in plain)
+    for s_ in range(size, smallest - 1, -1):
+        need = [max([_text_twips(r[k], s_) for r in plain[1:] if k < len(r)] +
+                    [_text_twips(w, s_) for w in (plain[0][k].split() if k < len(plain[0]) else [])] + [0]) + 120
+                for k in range(ncol)]
+        if sum(need) <= total_w:
+            return s_
+    return size
+
+
 def table_xml(doc: Doc, rows: list[list[str]], total_w: int, size: int = 16) -> str:
     ncol = max(len(r) for r in rows)
     cells = [[doc.inline(c) for c in r] + [[]] * (ncol - len(r)) for r in rows]
     plain = [["".join(x[1] for x in c if x[0] == "t") for c in r] for r in cells]
-    lens = [max(8, min(60, max(len(r[k]) for r in plain))) for k in range(ncol)]
-    widths = [max(500, int(total_w * L / sum(lens))) for L in lens]
+    # each column as wide as its longest body cell (headers may wrap between words); spare width is shared
+    # out in proportion. If that does not fit, fall back to widths in proportion to the text lengths.
+    need = [max([_text_twips(r[k], size) for r in plain[1:]] + [_text_twips(w, size) for w in plain[0][k].split()]
+                + [0]) + 120 for k in range(ncol)]
+    if sum(need) <= total_w:
+        widths = [int(n + (total_w - sum(need)) * n / sum(need)) for n in need]
+    else:
+        longest_word = [max((len(w) for r in plain for w in r[k].split()), default=0) for k in range(ncol)]
+        lens = [max(8, min(60, max(len(r[k]) for r in plain)), longest_word[k] + 2) for k in range(ncol)]
+        widths = [max(500, int(total_w * L / sum(lens))) for L in lens]
     widths[-1] += total_w - sum(widths)
     grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
     out = [f'<w:tbl><w:tblPr><w:tblW w:type="dxa" w:w="{total_w}"/><w:jc w:val="center"/><w:tblBorders>'
@@ -433,16 +473,28 @@ def table_xml(doc: Doc, rows: list[list[str]], total_w: int, size: int = 16) -> 
            f'w:firstColumn="1" w:firstRow="1" w:lastColumn="0" w:lastRow="0" w:noHBand="0" w:noVBand="1" '
            f'w:val="04A0"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>']
     for ri, r in enumerate(cells):
-        out.append("<w:tr>" + ('<w:trPr><w:tblHeader/></w:trPr>' if ri == 0 else ""))
+        out.append("<w:tr><w:trPr><w:cantSplit/>" + ("<w:tblHeader/>" if ri == 0 else "") + "</w:trPr>")
+        keep = ""
         for k, c in enumerate(r):
             border = ('<w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tcBorders>'
                       if ri == 0 else "")
             jc = "left" if k == 0 or ncol > 6 and k < 2 else "center"
-            out.append(f'<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="{widths[k]}"/>{border}</w:tcPr><w:p><w:pPr>'
+            out.append(f'<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="{widths[k]}"/>{border}</w:tcPr><w:p><w:pPr>{keep}'
                        f'<w:ind w:firstLine="0"/><w:jc w:val="{jc}"/></w:pPr>{runs_xml(doc, c, size=size)}</w:p></w:tc>')
         out.append("</w:tr>")
     out.append("</w:tbl>")
     return "".join(out)
+
+
+def keep_together(inner: str, width: int) -> str:
+    """Wrap a table and its caption in one borderless cell whose row may not break across a page, so Word and
+    LibreOffice both move it whole instead of splitting it or leaving the caption behind."""
+    return (f'<w:tbl><w:tblPr><w:tblW w:w="{width}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/>'
+            f'<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
+            f'<w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="{width}"/></w:tblGrid>'
+            f'<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/></w:tcPr>{inner}'
+            f'<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>'
+            f'</w:tc></w:tr></w:tbl>')
 
 
 def sect_break(cols: int, start: str = "continuous") -> str:
@@ -603,35 +655,45 @@ def convert(tex_path: Path, out_path: Path, template: Path, fig_root: Path):
     flush_para()
 
     # ---- float placement: like LaTeX, never put two full-width floats back to back. A full-width float that
-    # directly follows another is deferred until after the next paragraph of text (within the same section).
-    placed, queue = [], []
+    # directly follows another is deferred until after the next paragraph of text. DEFER[id] holds a band back
+    # by that many more paragraphs, so running text fills the page before it (set by paginate()).
+    placed, queue = [], []          # queue items: [kind, data, paragraphs still needed before it]
+    fig_c = tab_c = 0
     for kind, data in blocks:
+        if kind.startswith("figure"):
+            fig_c += 1
+        elif kind.startswith("table"):
+            tab_c += 1
         wide = kind in ("figure*", "table*")
         if wide:
+            bid = f"fig{fig_c}" if kind == "figure*" else f"tab{tab_c}"
             last = next((k for k, _ in reversed(placed) if k != "label"), None)
             # a full-width band goes after running text, never straight after another float, a heading or an
             # equation: a band that follows a column table or figure can strand that float on a page of its own
-            if queue or last not in ("p", "todo", "enumerate"):
-                queue.append((kind, data))
+            if queue or last not in ("p", "todo", "enumerate") or DEFER.get(bid, 0):
+                need = DEFER.get(bid, 0) + (1 if (queue or last not in ("p", "todo", "enumerate")) else 0)
+                queue.append([kind, data, need])
             else:
                 placed.append((kind, data))
             continue
         if queue and kind in ("figure", "table"):
-            queue.append((kind, data))      # keep floats in source order, so numbers follow the text's order
+            queue.append([kind, data, 0])   # keep floats in source order, so numbers follow the text's order
             continue
         if kind == "refs" and queue:       # last chance: before the references, one per paragraph-like gap
             while queue:
-                placed.append(queue.pop(0))
+                placed.append(tuple(queue.pop(0)[:2]))
                 if queue:
                     placed.append(("spacer", None))
         placed.append((kind, data))
         if kind in ("p", "todo", "enumerate") and queue:
-            placed.append(queue.pop(0))
-            while queue and queue[0][0] in ("figure", "table"):   # column floats queued behind it follow at once
-                placed.append(queue.pop(0))
+            queue[0][2] -= 1
+            if queue[0][2] <= 0:
+                placed.append(tuple(queue.pop(0)[:2]))
+                while queue and queue[0][0] in ("figure", "table"):   # column floats queued behind it follow
+                    placed.append(tuple(queue.pop(0)[:2]))
     while queue:
         placed.append(("spacer", None))
-        placed.append(queue.pop(0))
+        placed.append(tuple(queue.pop(0)[:2]))
     blocks = placed
 
     # ---- pass 2: numbering (labels) -------------------------------------------------------
@@ -819,16 +881,19 @@ def convert(tex_path: Path, out_path: Path, template: Path, fig_root: Path):
                 open_wide(f"tab{tab_n}")
             cm = re.search(r"\\caption\{", data)
             cap, _ = braced(data, cm.end() - 1)
-            emit(para("TableTitle", f'<w:r><w:t>Table {ROMAN[tab_n]}</w:t></w:r>', "<w:keepNext/>"))
-            emit(para("TableTitle", runs_xml(doc, doc.inline(cap)), '<w:spacing w:before="0"/><w:keepNext/>'))
+            titles = (para("TableTitle", f'<w:r><w:t>Table {ROMAN[tab_n]}</w:t></w:r>', "<w:keepNext/>")
+                      + para("TableTitle", runs_xml(doc, doc.inline(cap)), '<w:spacing w:before="0"/><w:keepNext/>'))
             tm = re.search(r"\\restab\{([^}]*)\}", data)
             tpath = paper_dir / tm.group(1)
+            width = FULL_W if is_wide else COL_W
             if tpath.exists():
                 rows = parse_tabular(tpath.read_text())
-                size = 13 if len(rows[0]) > 7 else 16
-                emit(table_xml(doc, rows, (FULL_W if is_wide else COL_W) - 40, size=size))
+                # 8 pt, or down to 7 pt (LaTeX's scriptsize, as in the PDF version) if that avoids wrapped cells
+                size = 13 if len(rows[0]) > 7 else table_size(doc, rows, width - 40, 16, 14)
+                emit(keep_together(titles + table_xml(doc, rows, width - 40, size=size), width))
                 emit(para(None, "", '<w:spacing w:after="120"/>'))
             else:
+                emit(titles)
                 emit(para(None, runs_xml(doc, [("t", f"[Missing table: {tpath.name}]", "")], guidance=True)))
         elif kind == "refs":
             xml.append(para("Heading1", runs_xml(doc, [("t", "References", "")])))
@@ -953,6 +1018,43 @@ def _pdf_pages(pdf: Path) -> list[str]:
     return [pg.extract_text() or "" for pg in PdfReader(str(pdf)).pages]
 
 
+def _pdf_geometry(pdf: Path) -> tuple[list[float], list[list[tuple[str, float]]]]:
+    """Per page: how far down the shorter of the two text columns reaches (points; 0 if no text), and every
+    text line as (normalised text, bottom y)."""
+    try:
+        xml_ = subprocess.run(["pdftotext", "-bbox-layout", str(pdf), "-"], capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        return [], []
+    ends, lines = [], []
+    for pg in re.findall(r"<page\b(.*?)</page>", xml_, flags=re.S):
+        w = float(re.search(r'width="([\d.]+)"', pg).group(1))
+        left = right = 0.0
+        pl = []
+        for m in re.finditer(r'<line xMin="([\d.]+)" yMin="[\d.]+" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</line>',
+                             pg, flags=re.S):
+            x0, x1, y1 = float(m.group(1)), float(m.group(2)), float(m.group(3))
+            if x0 < w / 2:
+                left = max(left, y1)
+            if x1 > w / 2:
+                right = max(right, y1)
+            pl.append((_norm(" ".join(re.findall(r">([^<]*)</word>", m.group(4)))), y1))
+        ends.append(min(left, right))
+        lines.append(pl)
+    return ends, lines
+
+
+def _bottom_of(lines: list[tuple[str, float]], text: str) -> float | None:
+    """Bottom y of the line on which `text` ends (matched on its last letters), or None."""
+    key = _norm(text)[-14:]
+    if len(key) < 8:
+        return None
+    hits = [y for t, y in lines if key in t or (len(t) >= 6 and key.endswith(t))]
+    return max(hits) if hits else None
+
+
+TEXT_BOTTOM = 16838 / 20 - 1361 / 20     # A4 page height minus the template's bottom margin, in points
+
+
 def _norm(t: str) -> str:
     return re.sub(r"[^a-z]", "", t.lower())
 
@@ -970,36 +1072,84 @@ def _page_of(pages: list[str], text: str, from_end: bool, start: int = 0) -> int
     return None
 
 
-def paginate(args, soffice: str, max_rounds: int = 8):
-    """Word moves a full-width band that does not fit to the next page; LibreOffice and some other viewers draw it
-    over the following text instead. Lay the document out with LibreOffice, find each band that would not fit
-    where it stands, and start it on a fresh page explicitly. Same result in Word, correct everywhere else."""
+def _layout(args, soffice: str):
+    """Build the document and lay it out with LibreOffice: (doc, page texts, column ends per page)."""
     out = Path(args.out)
-    for _ in range(max_rounds):
-        doc = convert(Path(args.tex), out, Path(args.template), Path(args.figures_root))
-        with tempfile.TemporaryDirectory() as td:
-            subprocess.run([soffice, "--headless", f"-env:UserInstallation=file://{td}/profile", "--convert-to",
-                            "pdf", "--outdir", td, str(out)], capture_output=True, timeout=300)
-            pdfs = list(Path(td).glob("*.pdf"))
-            if not pdfs:
-                print("paginate: LibreOffice produced no PDF; leaving bands continuous")
-                return doc
-            pages = _pdf_pages(pdfs[0])
-        moved = None
-        for b in doc.bands:
-            if b["id"] in NEW_PAGE:
-                continue
-            pp, pc = _page_of(pages, b["prev"], True), _page_of(pages, b["caption"], False)
-            pl = _page_of(pages, b["last"], False, start=pc) if (b.get("last") and pc is not None) else None
-            # moved: it did not fit after the text before it; split: it runs over a page break
-            if pc is not None and ((pp is not None and pc > pp) or (pl is not None and pl > pc)):
-                moved = b["id"]
-                break
-        if moved is None:
+    doc = convert(Path(args.tex), out, Path(args.template), Path(args.figures_root))
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run([soffice, "--headless", f"-env:UserInstallation=file://{td}/profile", "--convert-to",
+                        "pdf", "--outdir", td, str(out)], capture_output=True, timeout=300)
+        pdfs = list(Path(td).glob("*.pdf"))
+        if not pdfs:
+            return doc, None, None
+        return doc, _pdf_pages(pdfs[0]), _pdf_geometry(pdfs[0])
+
+
+def _band_state(b, pages, geom, slack_pt: float = 30.0):
+    """(fits, robust, gap). fits: the band neither runs over a page break nor lands two or more pages after the
+    text before it. gap: empty space, in points, it leaves at the foot of the page before it (0 if it follows
+    that text on the same page). robust: it opens a page, or it ends at least `slack_pt` (about two and a half
+    lines) above the bottom margin, so a line or two more text in Word than in LibreOffice still lets it fit."""
+    ends, lines = geom
+    pp, pc = _page_of(pages, b["prev"], True), _page_of(pages, b["caption"], False)
+    if pp is None or pc is None:
+        return True, True, 0.0
+    pl = _page_of(pages, b["last"], False, start=pc) if b.get("last") else None
+    if (pl is not None and pl > pc) or pc > pp + 1:
+        return False, False, 0.0
+    if pc == pp + 1:
+        return True, True, max(0.0, TEXT_BOTTOM - ends[pp]) if pp < len(ends) else 0.0
+    y = _bottom_of(lines[pc], b.get("last") or b["caption"]) if pc < len(lines) else None
+    return True, y is None or TEXT_BOTTOM - y >= slack_pt, 0.0
+
+
+def paginate(args, soffice: str, max_defer: int = 6, max_gap_pt: float = 72.0, page_limit: int = 12):
+    """Place full-width bands the way LaTeX places floats: running text fills the page first.
+
+    Word moves a band that does not fit to the next page and leaves the rest of the page empty; LibreOffice may
+    draw it over the following text instead. Lay the document out with LibreOffice, take the first band that
+    leaves more than `max_gap_pt` empty (about six lines), ends too close to the foot of its page to survive a
+    small difference between LibreOffice and Word, or runs over a page break, and try holding it back
+    by 0 to `max_defer` more paragraphs of text. Keep the smallest hold-back that stays within the page limit, is
+    robust and leaves at most `max_gap_pt` empty, so floats stay near the text that cites them; failing that, the option
+    with the least empty space. If no option fits, the band starts on a fresh page, which is what Word would do
+    with it anyway."""
+    done: set[str] = set()
+    while True:
+        doc, pages, ends = _layout(args, soffice)
+        if pages is None:
+            print("paginate: LibreOffice produced no PDF; leaving bands where they are")
             return doc
-        NEW_PAGE.add(moved)
-        print(f"paginate: {moved} does not fit where it stands; starting it on a new page")
-    return doc
+        bad = None
+        for b in doc.bands:
+            if b["id"] in NEW_PAGE or b["id"] in done:
+                continue
+            fits, robust, gap = _band_state(b, pages, ends)
+            if not fits or not robust or gap > max_gap_pt:
+                bad = b["id"]
+                break
+        if bad is None:
+            return doc
+        done.add(bad)
+        best = None
+        for k in range(max_defer + 1):
+            DEFER[bad] = k
+            d_, pg_, en_ = _layout(args, soffice)
+            b_ = next(x for x in d_.bands if x["id"] == bad)
+            fits, robust, gap = _band_state(b_, pg_, en_)
+            key = (len(pg_) > page_limit, not robust, gap > max_gap_pt, k if gap <= max_gap_pt else gap, k)
+            if fits and (best is None or key < best[0]):
+                best = (key, len(pg_), gap, k)
+        if best is None:
+            DEFER.pop(bad, None)
+            NEW_PAGE.add(bad)
+            print(f"paginate: {bad} does not fit anywhere nearby; starting it on a new page")
+        else:
+            _, n_pages, gap, k = best
+            DEFER[bad] = k
+            if not k:
+                DEFER.pop(bad)
+            print(f"paginate: {bad} held back by {k} paragraph(s): {n_pages} pages, {gap:.0f} pt left empty before it")
 
 
 def main():
@@ -1011,10 +1161,15 @@ def main():
     ap.add_argument("--float-boxes", action="store_true", help="full-width floats as floating boxes, not bands")
     ap.add_argument("--no-paginate", action="store_true", help="skip the LibreOffice layout check for wide floats")
     ap.add_argument("--new-page", default="", help="comma list of wide floats to start on a new page, e.g. fig7,tab7")
+    ap.add_argument("--defer", default="", help="hold wide floats back by extra paragraphs, e.g. fig7=2,fig8=1 "
+                                                "(what the layout check chose; use with --no-paginate to repeat it)")
     a = ap.parse_args()
     global WIDE_MODE
     WIDE_MODE = "float" if a.float_boxes else "bands"
     NEW_PAGE.update(x.strip() for x in a.new_page.split(",") if x.strip())
+    for item in (x.strip() for x in a.defer.split(",") if x.strip()):
+        k, v = item.split("=")
+        DEFER[k.strip()] = int(v)
     soffice = None if (a.no_paginate or a.float_boxes) else _find_soffice()
     if soffice:
         doc = paginate(a, soffice)
@@ -1026,6 +1181,10 @@ def main():
     print(f"wrote {a.out}: {len(doc.images)} figures, {len(doc.math)} equations, {len(doc.cite_order)} references")
     if NEW_PAGE:
         print("wide floats started on a new page:", ", ".join(sorted(NEW_PAGE)))
+    if DEFER or NEW_PAGE:
+        print("to repeat this layout without LibreOffice: --no-paginate"
+              + (f" --defer {','.join(f'{k}={v}' for k, v in sorted(DEFER.items()))}" if DEFER else "")
+              + (f" --new-page {','.join(sorted(NEW_PAGE))}" if NEW_PAGE else ""))
     if doc.missing:
         print("MISSING NUMBERS (rebuild with scripts/build_paper_assets.py):", ", ".join(sorted(doc.missing)))
 
