@@ -1,0 +1,207 @@
+{
+ "built_utc": "2026-12-14T12:43:46.968649+00:00",
+ "incomplete": false,
+ "raw_results_fingerprint": "c2ba2a647e98",
+ "assets": {
+  "results/tables/main_results.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results_full.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results_full_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results_full.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results_mean_sd.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results_mean_sd_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/main_results_mean_sd.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/reproduction.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/reproduction_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/reproduction.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/hyperparameters.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/hyperparameters_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/hyperparameters.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/methods.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/methods_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/methods.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/baselines.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/baselines_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/baselines.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/compute.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/compute_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/compute.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/literature.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/literature_tabular.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/tables/literature.csv": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/summary/hypotheses.md": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw"
+  },
+  "figures/fig_reward_conditions.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "none (schematic)"
+  },
+  "figures/fig_reward_conditions.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "none (schematic)"
+  },
+  "figures/fig_reproduction.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*; docs/paper_reference_values.yaml"
+  },
+  "figures/fig_reproduction.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*; docs/paper_reference_values.yaml"
+  },
+  "figures/fig_learning_curves.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
+  "figures/fig_learning_curves.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
+  "figures/fig_hypothesis_auc.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
+  "figures/fig_hypothesis_auc.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
+  "figures/fig_hypothesis_steps_to_90.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
+  "figures/fig_hypothesis_steps_to_90.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
+  "figures/fig_exploration_hold25.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/hold25_*/exploration.npz"
+  },
+  "figures/fig_exploration_hold25.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/hold25_*/exploration.npz"
+  },
+  "figures/fig_exploration_dense.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*/exploration.npz"
+  },
+  "figures/fig_exploration_dense.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*/exploration.npz"
+  },
+  "figures/fig_effort_noise.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/final_*; results/derived/policy_noise.csv"
+  },
+  "figures/fig_effort_noise.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/final_*; results/derived/policy_noise.csv"
+  },
+  "figures/fig_trajectories_dense.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*/final_trajectories.npz"
+  },
+  "figures/fig_trajectories_dense.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*/final_trajectories.npz"
+  },
+  "figures/fig_trajectories_hold25.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/hold25_*/final_trajectories.npz"
+  },
+  "figures/fig_trajectories_hold25.png": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/hold25_*/final_trajectories.npz"
+  },
+  "results/summary/numbers.tex": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  },
+  "results/summary/numbers.json": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw, results/derived"
+  }
+ }
+}

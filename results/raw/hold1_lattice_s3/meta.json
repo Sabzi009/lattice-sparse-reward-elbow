@@ -1,0 +1,25 @@
+{
+ "run_id": "hold1_lattice_s3",
+ "seed": 3,
+ "total_timesteps": 600000,
+ "started_utc": "2026-12-13T23:30:30.103505+00:00",
+ "git_commit": "5708d6bdcdd05e42af799ae05675abdba9608620",
+ "git_uncommitted_changes": false,
+ "python": "3.11.18",
+ "platform": "macOS-26.1-arm64-arm-64bit",
+ "machine": "arm64",
+ "processor": "arm",
+ "cpu_count": 12,
+ "packages": {
+  "myosuite": "3.1.0",
+  "mujoco": "3.17.0",
+  "gymnasium": "1.2.3",
+  "stable-baselines3": "2.9.2",
+  "sb3-contrib": "2.9.2",
+  "torch": "2.15.0",
+  "numpy": "2.4.6"
+ },
+ "train_seconds": 6485.964977025986,
+ "finished_utc": "2026-12-14T01:18:41.063056+00:00",
+ "total_seconds": 6489.067723989487
+}

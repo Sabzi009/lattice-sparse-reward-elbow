@@ -1,0 +1,23 @@
+{
+ "random_actions": {
+  "solved_fraction": 0.1568,
+  "final_error": 0.7125904047179578,
+  "mean_error": 0.7541954851354657,
+  "dense_return": -59.739548513546566,
+  "effort": 0.35974460770446476,
+  "max_streak": 9.32,
+  "held_10": 0.38,
+  "held_25": 0.12
+ },
+ "zero_actions": {
+  "solved_fraction": 0.1322,
+  "final_error": 0.6436986986800703,
+  "mean_error": 0.669564158874703,
+  "dense_return": -53.7364158874703,
+  "effort": 0.07584685031337145,
+  "max_streak": 12.18,
+  "held_10": 0.24,
+  "held_25": 0.12
+ },
+ "n_episodes": 50
+}

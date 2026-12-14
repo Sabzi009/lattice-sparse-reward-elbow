@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Hyperparameters, shared by all methods and conditions (copied from the authors' Elbow Pose script, Lattice commit 846d02f). Every value is also in configs/.}
+\label{tab:hyperparameters}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{4.6cm}}
+\toprule
+Setting & Value \\
+\midrule
+batch size & 32 \\
+n steps & 128 \\
+learning rate & 2.55673e-05 \\
+ent coef & 3.62109e-06 \\
+clip range & 0.3 \\
+gamma & 0.99 \\
+gae lambda & 0.9 \\
+max grad norm & 0.7 \\
+vf coef & 0.835671 \\
+n epochs & 10 \\
+policy network & LSTM 256 + MLP [256, 256] (actor and critic) \\
+activation & ReLU \\
+parallel environments & 16 \\
+training budget & 600,000 steps \\
+observation / reward normalisation & VecNormalize (as authors) \\
+Lattice: alpha, std clip, expln & 1, (0.001, 10), yes \\
+evaluation & 20 episodes every 20,000 steps; final: 50 episodes \\
+seeds & 0, 1, 2, 3, 4 \\
+\bottomrule
+\end{tabular}
+\end{table}

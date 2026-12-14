@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{The four exploration methods (a 2x2 design: noise structure x starting noise size). Initial noise is measured on the untrained policies at the states visited in evaluation.}
+\label{tab:methods}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{1.2cm}}
+\toprule
+Method & Exploration noise & Initial noise s.d. per muscle \\
+\midrule
+PPO, large noise & independent Gaussian, $\log\sigma_0=0$ (authors' PPO) & 1.000 \\
+PPO, small noise & independent Gaussian, $\sigma_0$ matched to state-dep. Lattice & 0.036 \\
+Lattice, large noise & Lattice, not state-dependent (authors' README) & 1.155 \\
+Lattice (state-dep.), small noise & Lattice, state-dependent, period 1 (authors' tables) & 0.034 \\
+\bottomrule
+\end{tabular}
+\end{table}

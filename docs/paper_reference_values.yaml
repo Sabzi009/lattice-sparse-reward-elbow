@@ -1,12 +1,14 @@
 # Values reported by the source paper for MyoSuite Elbow Pose, used ONLY in the reproduction table/figure.
 # Source: Chiappa et al., "Latent Exploration for Reinforcement Learning", NeurIPS 2023,
-#         arXiv:2305.20065, appendix Table T7 (Elbow Pose), mean +/- s.e.m.
-# verified: set to true only after checking every number below against the PDF yourself.
+#         arXiv:2305.20065 (v2), appendix Table T7 (Elbow Pose), N = 5 seeds.
+# The table gives mean +/- a spread but does not say whether it is s.e.m. or s.d.: call it "+/-" in the paper.
+# The paper does not define its "Energy" column, so compare energy only qualitatively.
+# Checked against arXiv v2 Table T7 on 2026-12-13: every value below matches.
 source: "Chiappa et al. (2023), appendix Table T7"
-verified: false
+verified: true
 seeds: 5
 values:
-  PPO:     {reward: 88.29, reward_sem: 0.33, solved: 0.95, solved_sem: 0.0, energy: 0.21}
-  Lattice: {reward: 85.55, reward_sem: 0.67, solved: 0.94, solved_sem: 0.0, energy: 0.19}
-  "Lattice period 4": {reward: 62.57, reward_sem: 1.35, solved: 0.77, solved_sem: 0.01, energy: 0.27}
-  "gSDE period 4":    {reward: 71.15, reward_sem: 3.84, solved: 0.84, solved_sem: 0.03, energy: 0.18}
+  PPO:     {reward: 88.29, reward_sem: 0.33, solved: 0.95, solved_sem: 0.0, energy: 0.21, energy_pm: 0.01}
+  Lattice: {reward: 85.55, reward_sem: 0.67, solved: 0.94, solved_sem: 0.0, energy: 0.19, energy_pm: 0.01}
+  "Lattice period 4": {reward: 62.57, reward_sem: 1.35, solved: 0.77, solved_sem: 0.01, energy: 0.27, energy_pm: 0.01}
+  "gSDE period 4":    {reward: 71.15, reward_sem: 3.84, solved: 0.84, solved_sem: 0.03, energy: 0.18, energy_pm: 0.0}

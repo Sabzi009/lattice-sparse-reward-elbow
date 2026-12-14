@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Supplementary: the same results as mean $\pm$ SD over seeds (the module starter repository's convention); 95\% bootstrap CIs of the mean are in main_results.csv.}
+\label{tab:main_results_mean_sd}
+\begin{tabular}{llcccccc}
+\toprule
+Condition & Method & Steps to 90\% & AUC & Final solved & Held 25 & Effort & Co-contr. \\
+\midrule
+Dense & PPO, large noise & 36k $\pm$ 9k & 0.930 $\pm$ 0.008 & 0.963 $\pm$ 0.001 & 1.00 $\pm$ 0.00 & 0.487 $\pm$ 0.043 & 0.359 $\pm$ 0.035 \\
+Dense & PPO, small noise & 600k $\pm$ 0k & 0.637 $\pm$ 0.008 & 0.816 $\pm$ 0.012 & 0.87 $\pm$ 0.01 & 0.106 $\pm$ 0.034 & 0.073 $\pm$ 0.037 \\
+Dense & Lattice, large noise & 40k $\pm$ 0k & 0.931 $\pm$ 0.007 & 0.963 $\pm$ 0.001 & 1.00 $\pm$ 0.00 & 0.575 $\pm$ 0.102 & 0.456 $\pm$ 0.114 \\
+Dense & Lattice (state-dep.), small noise & 376k $\pm$ 92k & 0.728 $\pm$ 0.029 & 0.954 $\pm$ 0.004 & 1.00 $\pm$ 0.00 & 0.172 $\pm$ 0.043 & 0.108 $\pm$ 0.044 \\
+Hold 1 & PPO, large noise & 72k $\pm$ 18k & 0.907 $\pm$ 0.007 & 0.963 $\pm$ 0.001 & 1.00 $\pm$ 0.00 & 0.476 $\pm$ 0.122 & 0.369 $\pm$ 0.126 \\
+Hold 1 & PPO, small noise & 600k $\pm$ 0k & 0.528 $\pm$ 0.062 & 0.743 $\pm$ 0.126 & 0.85 $\pm$ 0.09 & 0.097 $\pm$ 0.031 & 0.067 $\pm$ 0.039 \\
+Hold 1 & Lattice, large noise & 72k $\pm$ 11k & 0.903 $\pm$ 0.008 & 0.956 $\pm$ 0.014 & 0.99 $\pm$ 0.02 & 0.432 $\pm$ 0.113 & 0.310 $\pm$ 0.115 \\
+Hold 1 & Lattice (state-dep.), small noise & 596k $\pm$ 9k & 0.604 $\pm$ 0.049 & 0.874 $\pm$ 0.054 & 0.92 $\pm$ 0.05 & 0.279 $\pm$ 0.127 & 0.217 $\pm$ 0.125 \\
+Hold 10 & PPO, large noise & 92k $\pm$ 36k & 0.891 $\pm$ 0.042 & 0.936 $\pm$ 0.058 & 1.00 $\pm$ 0.01 & 0.400 $\pm$ 0.096 & 0.274 $\pm$ 0.095 \\
+Hold 10 & PPO, small noise & 600k $\pm$ 0k & 0.509 $\pm$ 0.043 & 0.783 $\pm$ 0.034 & 0.89 $\pm$ 0.04 & 0.079 $\pm$ 0.026 & 0.044 $\pm$ 0.025 \\
+Hold 10 & Lattice, large noise & 68k $\pm$ 33k & 0.891 $\pm$ 0.028 & 0.961 $\pm$ 0.002 & 1.00 $\pm$ 0.00 & 0.530 $\pm$ 0.099 & 0.409 $\pm$ 0.122 \\
+Hold 10 & Lattice (state-dep.), small noise & 600k $\pm$ 0k & 0.568 $\pm$ 0.042 & 0.843 $\pm$ 0.051 & 0.90 $\pm$ 0.08 & 0.097 $\pm$ 0.030 & 0.048 $\pm$ 0.041 \\
+Hold 25 & PPO, large noise & 352k $\pm$ 242k & 0.638 $\pm$ 0.179 & 0.878 $\pm$ 0.084 & 0.93 $\pm$ 0.07 & 0.548 $\pm$ 0.197 & 0.428 $\pm$ 0.193 \\
+Hold 25 & PPO, small noise & 600k $\pm$ 0k & 0.425 $\pm$ 0.099 & 0.608 $\pm$ 0.125 & 0.73 $\pm$ 0.17 & 0.080 $\pm$ 0.033 & 0.049 $\pm$ 0.033 \\
+Hold 25 & Lattice, large noise & 512k $\pm$ 156k & 0.376 $\pm$ 0.232 & 0.502 $\pm$ 0.365 & 0.54 $\pm$ 0.41 & 0.366 $\pm$ 0.152 & 0.217 $\pm$ 0.122 \\
+Hold 25 & Lattice (state-dep.), small noise & 600k $\pm$ 0k & 0.508 $\pm$ 0.040 & 0.812 $\pm$ 0.080 & 0.88 $\pm$ 0.09 & 0.101 $\pm$ 0.088 & 0.056 $\pm$ 0.089 \\
+\bottomrule
+\end{tabular}
+\end{table*}

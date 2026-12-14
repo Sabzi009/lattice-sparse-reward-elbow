@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Comparison of related work (Section 7 of the brief).}
+\label{tab:literature}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{1.55cm}}
+\toprule
+Work & Method & Environment & Contribution & Baseline & Metrics & Strengths & Limitations & Relevance \\
+\midrule
+Chiappa et al. 2023 (Lattice) & Latent time-correlated noise for PPO/SAC & MyoSuite (8 tasks); PyBullet & Correlated exploration across actuators & PPO; SAC; gSDE & Reward; solved fraction; energy & Higher reward and lower energy on reach/manipulation & No benefit on pose tasks; untested under sparse reward & Source paper and method \\
+Schumacher et al. 2023 (DEP-RL) & Differential extrinsic plasticity exploration with MPO & arm26 (6 muscles); humanreacher; ostrich & Shows overactuated systems need action-correlated noise & White; pink; red; OU noise; HER & Success rate; coverage & Tests sparse-reward muscle reaching & Different method and simulator; no latent-space noise & Motivates sparse-reward test \\
+Caggiano et al. 2022 (MyoSuite) & Simulation suite (MuJoCo) & MyoFinger; MyoElbow; MyoHand (9 task families) & Musculoskeletal benchmark tasks & NPG & Success rate & Physiological models validated against OpenSim; open source & Simplified muscle model; parameters from sparse cadaver data & Environment used \\
+Raffin et al. 2022 (gSDE) & State-dependent exploration noise (mainly SAC; also PPO, A2C, TD3) & PyBullet (HalfCheetah; Ant; Hopper; Walker2D); real robots (elastic neck; quadruped; RC car) & Smooth time-correlated exploration & Gaussian; Ornstein-Uhlenbeck; parameter noise & Return; continuity cost (smoothness) & Smooth exploration that trains on real robots & Correlates noise in time, not designed to correlate actuators & Basis of state-dependent Lattice \\
+Eberhard et al. 2023 (pink noise) & Coloured action noise for MPO and SAC & Varied continuous-control tasks (e.g. cartpole swing-up; hopper; door) & Temporally correlated noise as default & White; Ornstein-Uhlenbeck (red); other colours & Normalised return & Simple; strong default & Off-policy only; temporal, not cross-actuator, correlation & Related temporal correlation \\
+Hollenstein et al. 2024 & Coloured action noise for PPO & 16 tasks: DeepMind Control; Gym; D4RL door; MuJoCo Maze & Correlated noise for PPO-style methods & White (standard PPO); pink; other colours & Mean evaluation return over training (approx. learning-curve area) & On-policy evidence; noise colour depends on number of parallel envs & Not musculoskeletal; temporal, not cross-actuator, correlation & Related on-policy correlation; precedent for an area-under-curve metric \\
+Berg et al. 2023 (SAR) & Muscle-synergy action representation & MyoHand (100-object reorientation; real-object transfer); MyoLeg in arXiv version & Learns in synergy space & End-to-end RL without synergies & Success rate & Generalisation via synergies & Needs synergies extracted from simpler tasks first & Alternative way to coordinate muscles \\
+Schulman et al. 2017 (PPO) & Clipped policy-gradient method & MuJoCo; Atari & Stable on-policy updates & TRPO; A2C; ACER; CEM; vanilla policy gradient & Return & Robust; widely used & On-policy, so less sample-efficient than off-policy methods & Baseline algorithm \\
+\bottomrule
+\end{tabular}
+\end{table*}

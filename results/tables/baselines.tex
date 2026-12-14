@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Trained policies against reference policies on the same 50 evaluation targets (Section 8 of the brief: the scaled agent must exceed a random baseline).}
+\label{tab:baselines}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}cc}
+\toprule
+Policy & Solved fraction & Final error (deg) \\
+\midrule
+Random actions & 0.157 & 40.8 \\
+Zero actions (do nothing) & 0.132 & 36.9 \\
+PPO, large noise (dense, trained) & 0.963 [0.961, 0.964] & 0.7 \\
+PPO, small noise (dense, trained) & 0.815 [0.805, 0.828] & 4.7 \\
+Lattice, large noise (dense, trained) & 0.963 [0.962, 0.963] & 0.6 \\
+Lattice (state-dep.), small noise (dense, trained) & 0.955 [0.950, 0.957] & 0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
