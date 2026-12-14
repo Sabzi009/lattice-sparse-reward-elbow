@@ -81,8 +81,8 @@ python scripts/build_paper_assets.py
 ```
 
 rebuilds every figure, table and in-text number from the committed raw results and the committed policy
-analyses (`results/derived/`). This was checked on a fresh clone: all 433 numbers matched the submitted
-paper exactly.
+analyses (`results/derived/`). This was checked on a fresh clone of the submitted version: every
+number matched the paper exactly.
 
 With the trained models downloaded (see below),
 

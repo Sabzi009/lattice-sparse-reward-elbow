@@ -7,7 +7,7 @@
 \For{$t = 0, 1, \dots, T-1$}
   \State apply action $a_t$, observe $\theta_{t+1}$
   \If{$|\theta^\ast - \theta_{t+1}| < \epsilon$} \State $c \gets c + 1$ \Else \State $c \gets 0$ \EndIf
-  \State $r_t \gets \mathbb{1}[c \geq k]$ \Comment{$k=1$: reward whenever inside; $k=25$: only after 0.5\,s of holding}
+  \State $r_{t+1} \gets \mathbb{1}[c \geq k]$ \Comment{$k=1$: reward whenever inside; $k=25$: only after 0.5\,s of holding}
 \EndFor
 \end{algorithmic}
 \end{algorithm}

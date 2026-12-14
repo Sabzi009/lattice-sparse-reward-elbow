@@ -350,7 +350,7 @@ def fig_effort_noise(runs, out: Path, noise_rows: list[dict] | None):
                 if m in ("ppo", "ppo_small") and stage == "trained":
                     ax.text(j, 0, "0*", ha="center", va="bottom", fontsize=6, color="#555555")
         short = {"ppo": "PPO\nlarge", "ppo_small": "PPO\nsmall", "lattice": "Lattice\nlarge",
-                 "lattice_sde": "Lattice sd\nsmall"}
+                 "lattice_sde": "Lattice\nstate-dep."}
         ax.set_xticks(range(len(methods)), [short[m] for m in methods], fontsize=5.5)
         _style(ax, None, "Mean |correlation| of\nexploration noise between muscles")
         ax.set_ylim(0, ax.get_ylim()[1] * 1.4)
@@ -421,7 +421,7 @@ def fig_followup(runs, out: Path, noise_rows: list[dict] | None, matched_sd: flo
         ax = axes[1]
         order = ["ppo", "lattice", "ppo_small", "lattice_sde", "ppo_matched"]
         short = {"ppo": "PPO\nlarge", "lattice": "Lattice\nlarge", "ppo_small": "PPO\nsmall",
-                 "lattice_sde": "Lattice sd\nsmall", "ppo_matched": "PPO\nmatched"}
+                 "lattice_sde": "Lattice\nstate-dep.", "ppo_matched": "PPO\nmatched"}
         shown = [m for m in order if any(r["method"] == m for r in noise_rows)]
         for j, m in enumerate(shown):
             rows = [r for r in noise_rows if r["method"] == m]

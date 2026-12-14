@@ -910,6 +910,23 @@ def convert(tex_path: Path, out_path: Path, template: Path, fig_root: Path):
               '</w:rPr></w:style>')
         st = re.sub(r'<w:style w:type="paragraph" w:styleId="Heading2">.*?</w:style>', h2, st, flags=re.S)
         (td / "word/styles.xml").write_text(st)
+        # document properties: the paper's own title and author (Word copies these into the PDF it saves),
+        # not the template's, and no template preview picture
+        plain = lambda t: html.escape(re.sub(r"\s+", " ", re.sub(r"\\\\|[{}]", " ", t)).strip())
+        core = td / "docProps/core.xml"
+        if core.exists():
+            c = core.read_text()
+            c = re.sub(r"<dc:title>.*?</dc:title>|<dc:title/>", f"<dc:title>{plain(title)}</dc:title>", c, flags=re.S)
+            c = re.sub(r"<dc:creator>.*?</dc:creator>|<dc:creator/>", f"<dc:creator>{plain(name.group(1))}</dc:creator>", c, flags=re.S)
+            c = re.sub(r"<cp:lastModifiedBy>.*?</cp:lastModifiedBy>|<cp:lastModifiedBy/>",
+                       f"<cp:lastModifiedBy>{plain(name.group(1))}</cp:lastModifiedBy>", c, flags=re.S)
+            c = re.sub(r"<dc:description>.*?</dc:description>", "<dc:description/>", c, flags=re.S)
+            core.write_text(c)
+        thumb = td / "docProps/thumbnail.jpeg"
+        if thumb.exists():
+            thumb.unlink()
+            rr = td / "_rels/.rels"
+            rr.write_text(re.sub(r'<Relationship [^>]*Target="docProps/thumbnail\.jpeg"/>', "", rr.read_text()))
         out_path.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as z:   # "w" overwrites in place
             for f in sorted(td.rglob("*")):

@@ -206,6 +206,12 @@ def table_baselines(A, runs, ref_baselines):
         rows.append([name, f"{s['solved_fraction']:.3f}", f"{np.degrees(s['final_error']):.1f}"])
         A.num(f"Baseline{'Random' if 'random' in key else 'Zero'}Solved", s["solved_fraction"],
               f"{s['solved_fraction']:.3f}")
+        # how sparse the hold rewards are for an untrained policy: share of the 50 evaluation episodes in which
+        # the elbow stayed in the 10-degree window for at least 10 / 25 consecutive steps
+        for kk, tag in (("held_10", "HeldTen"), ("held_25", "HeldTwentyFive")):
+            if kk not in s:
+                continue
+            A.num(f"Baseline{'Random' if 'random' in key else 'Zero'}{tag}Pct", 100 * s[kk], f"{100 * s[kk]:.0f}")
     for m in METHODS:
         if ("dense", m) in runs:
             sol = summarise(values(runs, "dense", m, "solved"))
@@ -389,7 +395,7 @@ def followup(A, main_runs, fu_runs, noise_rows, problems):
              "of the 20 state-dependent Lattice runs). Comparison: d = AUC(lattice_sde) - AUC(ppo_matched).", ""]
     if problems:
         lines += ["## Integrity", ""] + [f"- PROBLEM: {p}" for p in problems] + [""]
-    header = ["Condition", "PPO small", "Lattice sd", "PPO matched", "Lattice sd $-$ PPO matched", "P(Lattice better)"]
+    header = ["Condition", "PPO small", "Lattice state-dep.", "PPO matched", "Lattice state-dep. $-$ PPO matched", "P(Lattice better)"]
     rows, above = [], 0
     for c in CONDITIONS:
         x, y = values(runs, c, FU_PAIR[0], "auc"), values(runs, c, FU_PAIR[1], "auc")

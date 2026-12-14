@@ -1247,9 +1247,25 @@
   "value": 0.1568,
   "text": "0.157"
  },
+ "BaselineRandomHeldTenPct": {
+  "value": 38.0,
+  "text": "38"
+ },
+ "BaselineRandomHeldTwentyFivePct": {
+  "value": 12.0,
+  "text": "12"
+ },
  "BaselineZeroSolved": {
   "value": 0.1322,
   "text": "0.132"
+ },
+ "BaselineZeroHeldTenPct": {
+  "value": 24.0,
+  "text": "24"
+ },
+ "BaselineZeroHeldTwentyFivePct": {
+  "value": 12.0,
+  "text": "12"
  },
  "ComputeMinutesPerRun": {
   "value": 87.27549624244372,
