@@ -35,10 +35,12 @@ import yaml  # noqa: E402
 
 from elbow import plotting as P  # noqa: E402
 from elbow.agents import AUTHOR_PPO_KWARGS  # noqa: E402
-from elbow.analysis import (CONDITIONS, METHODS, METRICS, NOISE_PAIRS, STRUCTURE_PAIRS,  # noqa: E402
-                            check_integrity, compare, load_runs, summarise, trend, values)
+from elbow.analysis import (CONDITIONS, FOLLOWUP_METHODS, MATCHED_NOISE_SD, METHODS, METRICS,  # noqa: E402
+                            NOISE_PAIRS, STRUCTURE_PAIRS, check_integrity, compare, iqm, load_runs, split_runs,
+                            summarise, training_code_identical, trend, values)
 
-MACRO_METHOD = {"ppo": "PPO", "ppo_small": "PPOsmall", "lattice": "Lat", "lattice_sde": "LatSDE"}
+MACRO_METHOD = {"ppo": "PPO", "ppo_small": "PPOsmall", "lattice": "Lat", "lattice_sde": "LatSDE",
+                "ppo_matched": "PPOmatched"}
 MACRO_COND = {"dense": "Dense", "hold1": "HoldOne", "hold10": "HoldTen", "hold25": "HoldTwentyFive"}
 MACRO_METRIC = {"steps_to_90": "StepsNinety", "auc": "AUC", "solved": "Solved", "held25": "HeldTwentyFive",
                 "effort": "Effort", "cocontraction": "CoCon", "final_error_deg": "ErrorDeg"}
@@ -336,6 +338,124 @@ def hypotheses(A, runs):
     A.record(["results/summary/hypotheses.md"], "results/raw")
 
 
+
+# ------------------------------------------------------------------ noise size before and after training
+def noise_numbers(A, noise_rows):
+    """IQM noise s.d. per muscle, untrained and trained, pooled over conditions and seeds, for every method."""
+    if not noise_rows:
+        return
+    for m in METHODS + FOLLOWUP_METHODS:
+        rows = [r for r in noise_rows if r["method"] == m]
+        if not rows:
+            continue
+        for stage, tag in (("untrained", "Init"), ("trained", "Trained")):
+            v = np.array([float(r[f"{stage}_noise_sd"]) for r in rows])
+            A.num(f"{MACRO_METHOD[m]}Noise{tag}", iqm(v), f"{iqm(v):.3f}")
+            A.num(f"{MACRO_METHOD[m]}Noise{tag}Min", v.min(), f"{v.min():.3f}")
+            A.num(f"{MACRO_METHOD[m]}Noise{tag}Max", v.max(), f"{v.max():.3f}")
+
+
+# ------------------------------------------------------------------ exploratory follow-up (Addendum A)
+FU_PAIR = ("ppo_matched", "lattice_sde")
+
+
+def followup(A, main_runs, fu_runs, noise_rows, problems):
+    """State-dependent Lattice against PPO whose starting noise equals the trained Lattice noise.
+
+    Decision rule fixed before the follow-up runs (docs/PREREGISTRATION.md, Addendum A), applied to
+    d = AUC(lattice_sde) - AUC(ppo_matched) in each condition:
+      NOISE SIZE SUFFICES  if the 95% CI of d is not above 0 in any condition;
+      STRUCTURE ADDS       if the 95% CI of d is above 0 in at least two conditions;
+      MIXED                otherwise.
+    """
+    runs = {**main_runs, **fu_runs}
+    lines = ["# Exploratory follow-up (Addendum A): results", "",
+             "Added AFTER the main results, to test one explanation they suggested. Not a pre-registered "
+             "hypothesis: report it as exploratory.", "",
+             f"Method `ppo_matched`: PPO with starting noise s.d. {MATCHED_NOISE_SD} per muscle (median trained noise "
+             "of the 20 state-dependent Lattice runs). Comparison: d = AUC(lattice_sde) - AUC(ppo_matched).", ""]
+    if problems:
+        lines += ["## Integrity", ""] + [f"- PROBLEM: {p}" for p in problems] + [""]
+    header = ["Condition", "PPO small", "Lattice sd", "PPO matched", "Lattice sd $-$ PPO matched", "P(Lattice better)"]
+    rows, above = [], 0
+    for c in CONDITIONS:
+        x, y = values(runs, c, FU_PAIR[0], "auc"), values(runs, c, FU_PAIR[1], "auc")
+        if not len(x) or not len(y):
+            continue
+        cells = []
+        for m in ("ppo_small", "lattice_sde", "ppo_matched"):
+            sm = summarise(values(runs, c, m, "auc"))
+            cells.append(f"{sm['iqm']:.3f} [{sm['lo']:.3f}, {sm['hi']:.3f}]")
+            A.num(f"FU{MACRO_METHOD[m]}{MACRO_COND[c]}AUC", sm["iqm"], f"{sm['iqm']:.3f}")
+        d = compare(x, y)
+        above += int(d["lo"] > 0)
+        tag = f"FU{MACRO_COND[c]}"
+        A.num(f"{tag}Diff", d["diff"], f"{d['diff']:.3f}")
+        A.num(f"{tag}DiffLo", d["lo"], f"{d['lo']:.3f}")
+        A.num(f"{tag}DiffHi", d["hi"], f"{d['hi']:.3f}")
+        A.num(f"{tag}PImprove", d["p_y_gt_x"], f"{d['p_y_gt_x']:.2f}")
+        rows.append([P.COND_LABEL[c], *cells, f"{d['diff']:+.3f} [{d['lo']:+.3f}, {d['hi']:+.3f}]",
+                     f"{d['p_y_gt_x']:.2f}"])
+        lines.append(f"- {c}: d = {d['diff']:.3f} [{d['lo']:.3f}, {d['hi']:.3f}], P(Lattice sd > PPO matched) = "
+                     f"{d['p_y_gt_x']:.2f}; n = {len(y)} vs {len(x)}")
+    seeds_ok = all(len(values(runs, c, m, "auc")) >= 3 for c in CONDITIONS for m in FU_PAIR if (c, m) in runs)
+    if not rows or not seeds_ok:
+        verdict = "NO VERDICT (fewer than 3 seeds or no conditions)"
+    elif above >= 2:
+        verdict = "STRUCTURE ADDS (CI above 0 in at least two conditions)"
+    elif above == 0:
+        verdict = "NOISE SIZE SUFFICES (CI not above 0 in any condition)"
+    else:
+        verdict = "MIXED (CI above 0 in exactly one condition)"
+    if problems:
+        verdict += " [INCOMPLETE FOLLOW-UP]"
+    lines += ["", f"**Verdict (Addendum A): {verdict}**", ""]
+    if noise_rows:
+        lines += ["## Noise s.d. per muscle (IQM over runs; untrained -> trained)", ""]
+        for m in METHODS + FOLLOWUP_METHODS:
+            r_ = [r for r in noise_rows if r["method"] == m]
+            if r_:
+                u = iqm(np.array([float(r["untrained_noise_sd"]) for r in r_]))
+                t = iqm(np.array([float(r["trained_noise_sd"]) for r in r_]))
+                lines.append(f"- {m}: {u:.3f} -> {t:.3f} (n = {len(r_)})")
+    A.num("FUNConditionsAbove", above, str(above))
+    all_fu = [r for v in fu_runs.values() for r in v]
+    A.num("FUNRuns", len(all_fu), str(len(all_fu)))
+    mins = [r.meta.get("total_seconds", 0) / 60 for r in all_fu]
+    if mins:
+        A.num("FUComputeHours", sum(mins) / 60, f"{sum(mins) / 60:.1f}")
+    A.table("followup", header, rows,
+            "Exploratory follow-up (added after the main results). Area under the learning curve, IQM [95\\% "
+            "bootstrap CI] over five seeds. PPO matched starts with the noise the state-dependent Lattice reaches "
+            "by the end of training.", rows, colspec="l" + "c" * (len(header) - 1), wide=True)
+    (A.sum_dir / "followup.md").write_text("\n".join(lines) + "\n")
+    A.record(["results/summary/followup.md"], "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*")
+    print("Follow-up:", verdict)
+
+
+def followup_integrity(main_runs, fu_runs, seeds):
+    problems = check_integrity(fu_runs, expected_seeds=seeds, methods=FOLLOWUP_METHODS)
+    main_commits = {r.meta.get("git_commit") for v in main_runs.values() for r in v}
+    fu_commits = {r.meta.get("git_commit") for v in fu_runs.values() for r in v}
+    notes = [f"follow-up runs from commit(s) {sorted(str(c)[:7] for c in fu_commits if c)}; "
+             f"main runs from {sorted(str(c)[:7] for c in main_commits if c)}"]
+    for a in sorted(c for c in main_commits if c):
+        for b in sorted(c for c in fu_commits if c):
+            same = training_code_identical(ROOT, a, b)
+            if same is False:
+                problems.append(f"training code differs between main commit {a[:7]} and follow-up commit {b[:7]}")
+            notes.append(f"training code identical between {a[:7]} and {b[:7]}: "
+                         f"{'yes' if same else 'NOT VERIFIED (git could not compare)' if same is None else 'NO'}")
+    pk_main = {json.dumps(r.meta.get("packages"), sort_keys=True) for v in main_runs.values() for r in v}
+    pk_fu = {json.dumps(r.meta.get("packages"), sort_keys=True) for v in fu_runs.values() for r in v}
+    if pk_fu - pk_main:
+        problems.append("follow-up runs used different package versions from the main runs")
+    budgets = {r.meta.get("total_timesteps") for v in {**main_runs, **fu_runs}.values() for r in v}
+    if len(budgets) > 1:
+        problems.append(f"follow-up budget differs from the main runs: {budgets}")
+    return problems, notes
+
+
 # ------------------------------------------------------------------ paper sync
 def sync_paper(out_root: Path):
     """Copy the latest figures, tables and numbers into paper/ (git-ignored), if it exists."""
@@ -367,9 +487,13 @@ def main():
     ap.add_argument("--out-root", default=str(ROOT))
     args = ap.parse_args()
 
-    runs = load_runs(Path(args.raw), pilot=args.pilot)
-    if not runs:
+    all_runs = load_runs(Path(args.raw), pilot=args.pilot)
+    if not all_runs:
         sys.exit("no completed runs found in " + args.raw)
+    # Every pre-registered output is computed from the main runs only; the follow-up is handled separately.
+    runs, fu_runs = split_runs(all_runs)
+    if not runs:
+        sys.exit("no completed main runs found in " + args.raw)
     seeds = (100,) if args.pilot else (0, 1, 2, 3, 4)
     problems = check_integrity(runs, expected_seeds=seeds)
     out_root = Path(args.out_root) / ("_pilot_build" if args.pilot else "")
@@ -378,6 +502,11 @@ def main():
               f"Runs found: {sum(len(v) for v in runs.values())} in {len(runs)} conditions", ""]
     report += [f"- PROBLEM: {p}" for p in problems] or ["- All checks passed: every expected run present, "
                                                         "equal budgets, one clean code commit, identical package versions."]
+    fu_problems = []
+    if fu_runs:
+        fu_problems, fu_notes = followup_integrity(runs, fu_runs, seeds)
+        report += ["", "## Exploratory follow-up (Addendum A)", ""] + [f"- {n}" for n in fu_notes]
+        report += [f"- PROBLEM: {p}" for p in fu_problems] or ["- All follow-up checks passed."]
     (A.sum_dir / "integrity.md").write_text("\n".join(report) + "\n")
     if problems and not args.allow_incomplete:
         print("\n".join(report))
@@ -399,6 +528,16 @@ def main():
     table_compute(A, runs)
     table_literature(A, ROOT / "docs" / "literature_table.csv")
     hypotheses(A, runs)
+    noise_numbers(A, noise_rows)
+    if fu_runs:
+        if fu_problems and not args.allow_incomplete:
+            print("Follow-up integrity problems (follow-up assets skipped; main assets built):")
+            print("\n".join(f"- {p}" for p in fu_problems))
+        else:
+            followup(A, runs, fu_runs, noise_rows, fu_problems)
+            A.record([f"figures/{f}" for f in P.fig_followup({**runs, **fu_runs}, A.fig_dir, noise_rows,
+                                                               MATCHED_NOISE_SD)],
+                     "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*; results/derived/policy_noise.csv")
 
     # Figures
     fd = A.fig_dir

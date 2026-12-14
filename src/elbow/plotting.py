@@ -22,7 +22,10 @@ STYLE = {  # label, colour, linestyle, filled marker
     "ppo_small": ("PPO, small noise", BLUE, "--", False),
     "lattice": ("Lattice, large noise", ORANGE, "-", True),
     "lattice_sde": ("Lattice (state-dep.), small noise", ORANGE, "--", False),
+    # exploratory follow-up (not in METHODS, so it never enters the pre-registered figures)
+    "ppo_matched": ("PPO, noise matched to trained Lattice", BLUE, ":", False),
 }
+MARKER = {"ppo_matched": "s"}  # every other method uses circles
 COND_LABEL = {"dense": "Dense", "hold1": "Hold 1", "hold10": "Hold 10", "hold25": "Hold 25"}
 COL, FULL = 3.5, 7.16  # IEEE column widths (inches)
 
@@ -64,7 +67,7 @@ def _curve_band(runs_list, key="solved_fraction"):
 
 def _legend_handles(methods):
     from matplotlib.lines import Line2D
-    return [Line2D([], [], color=STYLE[m][1], ls=STYLE[m][2], marker="o", ms=3.5,
+    return [Line2D([], [], color=STYLE[m][1], ls=STYLE[m][2], marker=MARKER.get(m, "o"), ms=3.5,
                    mfc=STYLE[m][1] if STYLE[m][3] else "white", label=STYLE[m][0]) for m in methods]
 
 
@@ -316,3 +319,56 @@ def fig_trajectories(runs, out: Path, cond="dense", episode=1):
     fig.legend(*axes[1][0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False,
                bbox_to_anchor=(0.5, -0.1))
     return _save(fig, out, f"fig_trajectories_{cond}")
+
+
+# ---------------------------------------------------------------- Figure: exploratory follow-up
+def fig_followup(runs, out: Path, noise_rows: list[dict] | None, matched_sd: float):
+    """Left: AUC of the three small/matched-noise methods per condition. Right: noise s.d. before/after training.
+
+    `runs` must hold the main runs and the follow-up runs together.
+    """
+    methods = ["ppo_small", "lattice_sde", "ppo_matched"]
+    conds = [c for c in CONDITIONS if any((c, m) in runs for m in methods)]
+    fig, axes = plt.subplots(1, 2 if noise_rows else 1, figsize=(FULL, 1.9), squeeze=False)
+    axes = axes[0]
+    fig.subplots_adjust(wspace=0.35)
+    ax = axes[0]
+    off = dict(zip(methods, (-0.15, 0.0, 0.15)))
+    for m in methods:
+        label, colour, ls, filled = STYLE[m]
+        pts = []
+        for i, c in enumerate(conds):
+            v = values(runs, c, m, "auc")
+            if len(v):
+                lo, hi = bootstrap_ci(v)
+                pts.append((i + off[m], iqm(v), lo, hi))
+        if pts:
+            xs, ys, los, his = zip(*pts)
+            ax.plot(xs, ys, color=colour, ls=ls, marker=MARKER.get(m, "o"), ms=3.5,
+                    mfc=colour if filled else "white")
+            ax.vlines(xs, los, his, color=colour, lw=0.9)
+    ax.set_xticks(range(len(conds)), [COND_LABEL[c] for c in conds])
+    ax.set_ylim(0, 1)
+    _style(ax, "Reward condition (sparser to the right)", "Area under learning curve")
+    ax.legend(handles=_legend_handles(methods), loc="lower left", frameon=False)
+    if noise_rows:
+        ax = axes[1]
+        order = ["ppo", "lattice", "ppo_small", "lattice_sde", "ppo_matched"]
+        short = {"ppo": "PPO\nlarge", "lattice": "Lattice\nlarge", "ppo_small": "PPO\nsmall",
+                 "lattice_sde": "Lattice sd\nsmall", "ppo_matched": "PPO\nmatched"}
+        shown = [m for m in order if any(r["method"] == m for r in noise_rows)]
+        for j, m in enumerate(shown):
+            rows = [r for r in noise_rows if r["method"] == m]
+            for k, stage in enumerate(("untrained", "trained")):
+                v = np.array([float(r[f"{stage}_noise_sd"]) for r in rows])
+                ax.bar(j + (k - 0.5) * 0.3, iqm(v), width=0.26, color=STYLE[m][1],
+                       alpha=0.35 if stage == "untrained" else 0.9, edgecolor="white", linewidth=1.0)
+        ax.axhline(matched_sd, color=GREY, lw=0.6, ls=":")
+        ax.text(len(shown) - 0.5, matched_sd * 1.12, f"{matched_sd:.3f}", ha="right", fontsize=5, color="#555555")
+        ax.set_yscale("log")
+        lo_, hi_ = ax.get_ylim()
+        ax.set_ylim(lo_, hi_ * 4)  # room for the note above the tallest bar
+        ax.set_xticks(range(len(shown)), [short[m] for m in shown], fontsize=5.5)
+        _style(ax, None, "Exploration noise s.d. per muscle\n(IQM over runs, log scale)")
+        ax.text(0.02, 0.98, "light = untrained, dark = trained", transform=ax.transAxes, fontsize=5, va="top")
+    return _save(fig, out, "fig_followup")

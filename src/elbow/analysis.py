@@ -22,6 +22,13 @@ from scipy import stats
 RUN_RE = re.compile(r"^(dense|hold\d+)_(.+)_s(\d+)$")
 CONDITIONS = ["dense", "hold1", "hold10", "hold25"]
 METHODS = ["ppo", "ppo_small", "lattice", "lattice_sde"]
+# Exploratory follow-up, added after the main results (docs/PREREGISTRATION.md, Addendum A). Kept apart from
+# METHODS so that every pre-registered output is computed from the 80 main runs only.
+FOLLOWUP_METHODS = ["ppo_matched"]
+MATCHED_NOISE_SD = 0.143  # median trained noise s.d. of the 20 state-dependent Lattice runs (results/derived/policy_noise.csv)
+# Files that determine how a run is trained; the follow-up must use the same versions as the main runs.
+TRAINING_CODE = ["src/elbow/env.py", "src/elbow/agents.py", "src/elbow/callbacks.py", "src/elbow/evaluation.py",
+                 "src/lattice_port", "scripts/train.py"]
 PILOT_SEED = 100
 BUDGET = 600_000
 THRESHOLD = 0.9
@@ -200,7 +207,7 @@ def check_integrity(runs, expected_seeds=(0, 1, 2, 3, 4), conditions=CONDITIONS,
             missing = sorted(set(expected_seeds) - set(seeds))
             if missing:
                 problems.append(f"missing runs: {c}_{m} seeds {missing}")
-    all_runs = [r for v in runs.values() for r in v]
+    all_runs = [r for (c, m), v in runs.items() for r in v if m in methods]
     budgets = {r.meta.get("total_timesteps") for r in all_runs}
     if len(budgets) > 1:
         problems.append(f"unequal training budgets: {budgets}")
@@ -216,3 +223,25 @@ def check_integrity(runs, expected_seeds=(0, 1, 2, 3, 4), conditions=CONDITIONS,
     if len(pkgs) > 1:
         problems.append("runs used different package versions")
     return problems
+
+
+def split_runs(runs):
+    """(main runs, follow-up runs): the pre-registered design and the exploratory follow-up, kept apart."""
+    main = {k: v for k, v in runs.items() if k[1] in METHODS}
+    follow = {k: v for k, v in runs.items() if k[1] in FOLLOWUP_METHODS}
+    return main, follow
+
+
+def training_code_identical(repo: Path, commit_a: str, commit_b: str):
+    """True if the training code is byte-identical between two commits, False if not, None if git cannot tell."""
+    import subprocess
+    if not commit_a or not commit_b:
+        return None
+    if commit_a == commit_b:
+        return True
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "diff", "--quiet", commit_a, commit_b, "--", *TRAINING_CODE],
+                           capture_output=True, timeout=30)
+    except Exception:
+        return None
+    return {0: True, 1: False}.get(r.returncode)

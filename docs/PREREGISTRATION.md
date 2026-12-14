@@ -69,4 +69,36 @@ control and its value). Pilot runs are reported as such and never pooled with th
 
 ## Deviations
 
-(None yet. Any deviation will be listed here with date, what changed and why, and reported in the paper.)
+None. The 80 main runs were trained at commit 5708d6b exactly as specified above and analysed with the
+rules above (results/summary/hypotheses.md, built 14 Dec 2026).
+
+## Addendum A: exploratory follow-up (written 14 Dec 2026, AFTER the main results, BEFORE the follow-up runs)
+
+This addendum is not part of the pre-registration. It was written after seeing the main results and is
+reported in the paper as an exploratory follow-up.
+
+Why. The main noise analysis (results/derived/policy_noise.csv) showed that the two small-noise methods
+start matched (initial noise s.d. about 0.035 per muscle) but drift apart: the state-dependent Lattice's
+noise grows during training (median trained s.d. 0.143 over its 20 runs, range 0.075 to 0.234), while
+small-noise PPO's stays near 0.03. So the small advantage of the state-dependent Lattice over small-noise
+PPO (H3, structure effect) could come from its correlated structure or simply from having more noise
+later in training.
+
+Design. One extra method, `ppo_matched`: identical to small-noise PPO except that its starting noise s.d.
+is 0.143 (log_std_init = -1.94), the median trained noise of the state-dependent Lattice. Same four
+reward conditions, same seeds (0 to 4), same budget, hyperparameters, evaluation and statistics: 20 runs.
+Training code is unchanged from the main runs (commit 5708d6b); only configuration and analysis files
+are added. build_paper_assets.py checks this with git and keeps every pre-registered output computed
+from the 80 main runs only.
+
+Comparison and decision rule, fixed now. In each condition, d = AUC(state-dep. Lattice) - AUC(ppo_matched),
+IQM difference with a 95% bootstrap CI (10,000 resamples), plus P(Lattice > PPO matched).
+- "Noise size suffices": the CI of d is not above 0 in any condition.
+- "Structure adds beyond noise size": the CI of d is above 0 in at least two conditions.
+- "Mixed": otherwise.
+The trained noise of `ppo_matched` is also reported, because its noise may change during training too.
+
+How to read it. Small-noise PPO matches the state-dependent Lattice's noise at the start; ppo_matched
+matches it at the end. Lattice's noise lies between the two throughout training, so the two controls
+bracket it. If Lattice beats the start-matched control but not the end-matched one, its advantage is
+within what noise size alone can produce.

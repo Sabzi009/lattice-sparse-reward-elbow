@@ -24,13 +24,13 @@ EXPECTED_TABLES = ["main_results", "reproduction", "hyperparameters", "methods",
                    "literature"]
 
 
-def fake_run(raw: Path, cond, method, seed, rng):
+def fake_run(raw: Path, cond, method, seed, rng, commit="abc1234def"):
     d = raw / f"{cond}_{method}_s{seed}"
     d.mkdir(parents=True)
     k = CONDS[cond]
     # learning speed: sparsity slows everyone; planted: Lattice (large noise) is slowed less
     rate = 12.0 / (1 + 1.2 * k) * (1 + 0.35 * k if method == "lattice" else 1.0)
-    rate *= 0.3 if method in ("ppo_small", "lattice_sde") else 1.0
+    rate *= 0.3 if method in ("ppo_small", "lattice_sde") else 0.6 if method == "ppo_matched" else 1.0
     rate *= np.exp(rng.normal(0, 0.05))
     t = np.arange(0, 600_001, 20_000)
     solved = 0.15 + 0.81 * (1 - np.exp(-rate * t / 600_000))
@@ -47,7 +47,7 @@ def fake_run(raw: Path, cond, method, seed, rng):
                "held_10": 1.0, "held_25": 1.0}
     (d / "final_eval.json").write_text(json.dumps({"summary": summary, "episodes": []}))
     (d / "meta.json").write_text(json.dumps({
-        "total_timesteps": 600_000, "git_commit": "abc1234def", "git_uncommitted_changes": False,
+        "total_timesteps": 600_000, "git_commit": commit, "git_uncommitted_changes": False,
         "packages": {"myosuite": "3.1.0"}, "total_seconds": 3500.0, "platform": "macOS-test",
         "machine": "arm64", "cpu_count": 12, "python": "3.11"}))
     (d / "config.yaml").write_text(yaml.safe_dump({
@@ -63,7 +63,7 @@ def fake_run(raw: Path, cond, method, seed, rng):
              angle=rng.uniform(0, 2.27, (50, 100)), act=act)
 
 
-def make_dataset(tmp: Path, drop=None):
+def make_dataset(tmp: Path, drop=None, followup=False):
     raw, derived = tmp / "raw", tmp / "derived"
     raw.mkdir(); derived.mkdir()
     rng = np.random.default_rng(0)
@@ -78,6 +78,15 @@ def make_dataset(tmp: Path, drop=None):
                              "untrained_noise_sd": 0.03 if "small" in m or "sde" in m else 1.0,
                              "untrained_mean_abs_corr": 0.0 if "ppo" in m else 0.01,
                              "trained_noise_sd": 0.1, "trained_mean_abs_corr": 0.0 if "ppo" in m else 0.02})
+
+    if followup:  # own RNG so the main runs are identical; a later commit, as in reality
+        rng_fu = np.random.default_rng(1)
+        for c in CONDS:
+            for s in range(5):
+                fake_run(raw, c, "ppo_matched", s, rng_fu, commit="fff9999aaa")
+                rows.append({"run": f"{c}_ppo_matched_s{s}", "condition": c, "method": "ppo_matched", "seed": s,
+                             "untrained_noise_sd": 0.143, "untrained_mean_abs_corr": 0.0,
+                             "trained_noise_sd": 0.12, "trained_mean_abs_corr": 0.0})
     import csv
     with open(derived / "policy_noise.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
@@ -124,3 +133,33 @@ def test_build_refuses_when_a_run_is_missing(tmp_path):
     r2 = build(raw, derived, tmp_path / "out2", "--allow-incomplete")
     assert r2.returncode == 0
     assert "[INCOMPLETE]" in (tmp_path / "out2" / "results" / "tables" / "main_results.tex").read_text()
+
+
+@pytest.mark.slow
+def test_followup_is_separate_and_cannot_change_main_results(tmp_path):
+    """Adding the exploratory follow-up runs must leave every pre-registered output unchanged."""
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.mkdir(); b.mkdir()
+    raw_a, der_a = make_dataset(a)
+    raw_b, der_b = make_dataset(b, followup=True)
+    ra, rb = build(raw_a, der_a, a / "out"), build(raw_b, der_b, b / "out")
+    assert ra.returncode == 0, ra.stdout + ra.stderr
+    assert rb.returncode == 0, rb.stdout + rb.stderr
+    sa, sb = a / "out" / "results", b / "out" / "results"
+    # pre-registered outputs identical
+    assert (sa / "summary" / "hypotheses.md").read_text() == (sb / "summary" / "hypotheses.md").read_text()
+    for t in EXPECTED_TABLES:
+        assert (sa / "tables" / f"{t}.csv").read_text() == (sb / "tables" / f"{t}.csv").read_text(), t
+    # main integrity still passes although the follow-up comes from another commit
+    integ = (sb / "summary" / "integrity.md").read_text()
+    assert "All checks passed" in integ and "Exploratory follow-up" in integ
+    assert "fff9999" in integ and "abc1234" in integ
+    # follow-up outputs exist, with a verdict, and only in the follow-up build
+    fu = (sb / "summary" / "followup.md").read_text()
+    assert "**Verdict (Addendum A):" in fu and "NO VERDICT" not in fu
+    assert (b / "out" / "figures" / "fig_followup.pdf").stat().st_size > 1000
+    assert (sb / "tables" / "followup_tabular.tex").exists()
+    assert not (sa / "summary" / "followup.md").exists()
+    nums = (sb / "summary" / "numbers.tex").read_text()
+    assert r"\newcommand{\FUHoldTwentyFiveDiff}" in nums and r"\newcommand{\PPOmatchedNoiseInit}" in nums
+    assert r"\newcommand{\NRuns}{80}" in nums  # follow-up runs are not counted as main runs
