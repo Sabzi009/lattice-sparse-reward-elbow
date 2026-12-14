@@ -171,6 +171,7 @@ def table_hyperparameters(A, cfg_example):
              ["training budget", f"{cfg_example['total_timesteps']:,} steps"],
              ["observation / reward normalisation", "VecNormalize (as authors)"],
              ["Lattice: alpha, std clip, expln", "1, (0.001, 10), yes"],
+             ["initial log std", "0 (SB3 default; the authors' script uses $-1$), lower for the small-noise PPO controls"],
              ["evaluation", f"{cfg_example.get('eval_episodes', 20)} episodes every "
                             f"{cfg_example.get('eval_every', 20000):,} steps; final: "
                             f"{cfg_example.get('final_eval_episodes', 50)} episodes"],
@@ -182,7 +183,7 @@ def table_hyperparameters(A, cfg_example):
 
 def table_conditions(A, noise_rows):
     rows = []
-    desc = {"ppo": "independent Gaussian, $\\log\\sigma_0=0$ (authors' PPO)",
+    desc = {"ppo": "independent Gaussian, $\\log\\sigma_0=0$ (SB3 default)",
             "ppo_small": "independent Gaussian, $\\sigma_0$ matched to state-dep. Lattice",
             "lattice": "Lattice, not state-dependent (authors' README)",
             "lattice_sde": "Lattice, state-dependent, period 1 (authors' tables)"}
@@ -228,6 +229,10 @@ def table_compute(A, runs):
     A.num("ComputeMinutesPerRun", np.median(mins), f"{np.median(mins):.0f}")
     A.num("ComputeTotalHours", mins.sum() / 60, f"{mins.sum() / 60:.1f}")
     A.num("NRuns", len(all_runs), str(len(all_runs)))
+    for m in METHODS:   # cost of each exploration method (median wall time per run, training + evaluation)
+        mm = [r.meta["total_seconds"] / 60 for c in CONDITIONS for r in runs.get((c, m), [])]
+        if mm:
+            A.num(f"{MACRO_METHOD[m]}MinutesPerRun", float(np.median(mm)), f"{np.median(mm):.0f}")
     A.table("compute", ["Item", "Value"], rows, "Software, hardware and compute used for all reported runs.",
             colspec="l" + rp("5.6cm"))
 
@@ -267,6 +272,8 @@ def hypotheses(A, runs):
             r = compare(x, y)
             h1.append((r["hi"] < 0) if _enough(x, y) else None)
             A.num(f"HOne{MACRO_METHOD[m]}Diff", r["diff"], f"{r['diff']:.3f}")
+            A.num(f"HOne{MACRO_METHOD[m]}DiffLo", r["lo"], f"{r['lo']:.3f}")
+            A.num(f"HOne{MACRO_METHOD[m]}DiffHi", r["hi"], f"{r['hi']:.3f}")
             lines.append(f"- {m}: AUC(hold25) - AUC(dense) = {r['diff']:.3f} [{r['lo']:.3f}, {r['hi']:.3f}], "
                          f"P(hold25 > dense) = {r['p_y_gt_x']:.2f}")
     if not h1:
@@ -312,8 +319,10 @@ def hypotheses(A, runs):
         noise = compare(values(runs, c, "ppo_small", "auc"), values(runs, c, "ppo", "auc"))
         struct = compare(values(runs, c, "ppo_small", "auc"), values(runs, c, "lattice_sde", "auc"))
         eff = compare(values(runs, c, "ppo_small", "effort"), values(runs, c, "ppo", "effort"))
-        A.num(f"HThreeNoise{MACRO_COND[c]}", noise["diff"], f"{noise['diff']:.3f}")
-        A.num(f"HThreeStruct{MACRO_COND[c]}", struct["diff"], f"{struct['diff']:.3f}")
+        for key, r in (("Noise", noise), ("Struct", struct), ("Effort", eff)):
+            A.num(f"HThree{key}{MACRO_COND[c]}", r["diff"], f"{r['diff']:.3f}")
+            A.num(f"HThree{key}{MACRO_COND[c]}Lo", r["lo"], f"{r['lo']:.3f}")
+            A.num(f"HThree{key}{MACRO_COND[c]}Hi", r["hi"], f"{r['hi']:.3f}")
         lines.append(f"- {c}: noise-size effect AUC(PPO large) - AUC(PPO small) = {noise['diff']:.3f} "
                      f"[{noise['lo']:.3f}, {noise['hi']:.3f}]; structure effect at small noise "
                      f"AUC(Lattice sd) - AUC(PPO small) = {struct['diff']:.3f} [{struct['lo']:.3f}, {struct['hi']:.3f}]; "

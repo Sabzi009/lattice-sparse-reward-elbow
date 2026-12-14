@@ -35,6 +35,7 @@ plt.rcParams.update({
     "xtick.color": "#555555", "ytick.color": "#555555", "axes.spines.top": False,
     "axes.spines.right": False, "pdf.fonttype": 42, "ps.fonttype": 42,
     "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "lines.linewidth": 1.1,
+    "svg.hashsalt": "lattice-sparse-reward-elbow",   # same SVG file on every rebuild
 })
 
 
@@ -50,9 +51,10 @@ def _style(ax, xlabel=None, ylabel=None):
 def _save(fig, out: Path, name: str) -> list[str]:
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / f"{name}.pdf")
-    fig.savefig(out / f"{name}.png", dpi=220)
+    fig.savefig(out / f"{name}.svg", metadata={"Date": None})   # vector copy for the Word version
+    fig.savefig(out / f"{name}.png", dpi=220)   # preview, and fallback for viewers without SVG
     plt.close(fig)
-    return [f"{name}.pdf", f"{name}.png"]
+    return [f"{name}.pdf", f"{name}.svg", f"{name}.png"]
 
 
 def _curve_band(runs_list, key="solved_fraction"):

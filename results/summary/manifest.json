@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-14T18:23:36.425334+00:00",
+ "built_utc": "2026-12-14T19:35:06.327454+00:00",
  "incomplete": false,
  "raw_results_fingerprint": "c2ba2a647e98",
  "assets": {
@@ -135,11 +135,19 @@
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*; results/derived/policy_noise.csv"
   },
+  "figures/fig_followup.svg": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*; results/derived/policy_noise.csv"
+  },
   "figures/fig_followup.png": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*_ppo_matched_*, *_ppo_small_*, *_lattice_sde_*; results/derived/policy_noise.csv"
   },
   "figures/fig_reward_conditions.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "none (schematic)"
+  },
+  "figures/fig_reward_conditions.svg": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "none (schematic)"
   },
@@ -151,11 +159,19 @@
    "script": "scripts/build_paper_assets.py",
    "inputs": "none (schematic)"
   },
+  "figures/fig_method.svg": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "none (schematic)"
+  },
   "figures/fig_method.png": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "none (schematic)"
   },
   "figures/fig_reproduction.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*; docs/paper_reference_values.yaml"
+  },
+  "figures/fig_reproduction.svg": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/dense_*; docs/paper_reference_values.yaml"
   },
@@ -167,11 +183,19 @@
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*/eval_curve.csv"
   },
+  "figures/fig_learning_curves.svg": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
   "figures/fig_learning_curves.png": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*/eval_curve.csv"
   },
   "figures/fig_hypothesis_auc.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
+  "figures/fig_hypothesis_auc.svg": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*/eval_curve.csv"
   },
@@ -183,11 +207,19 @@
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*/eval_curve.csv"
   },
+  "figures/fig_hypothesis_steps_to_90.svg": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/eval_curve.csv"
+  },
   "figures/fig_hypothesis_steps_to_90.png": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*/eval_curve.csv"
   },
   "figures/fig_exploration_hold25.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/hold25_*/exploration.npz"
+  },
+  "figures/fig_exploration_hold25.svg": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/hold25_*/exploration.npz"
   },
@@ -199,11 +231,19 @@
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/dense_*/exploration.npz"
   },
+  "figures/fig_exploration_dense.svg": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*/exploration.npz"
+  },
   "figures/fig_exploration_dense.png": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/dense_*/exploration.npz"
   },
   "figures/fig_effort_noise.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/*/final_*; results/derived/policy_noise.csv"
+  },
+  "figures/fig_effort_noise.svg": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/*/final_*; results/derived/policy_noise.csv"
   },
@@ -215,11 +255,19 @@
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/dense_*/final_trajectories.npz"
   },
+  "figures/fig_trajectories_dense.svg": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/dense_*/final_trajectories.npz"
+  },
   "figures/fig_trajectories_dense.png": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/dense_*/final_trajectories.npz"
   },
   "figures/fig_trajectories_hold25.pdf": {
+   "script": "scripts/build_paper_assets.py",
+   "inputs": "results/raw/hold25_*/final_trajectories.npz"
+  },
+  "figures/fig_trajectories_hold25.svg": {
    "script": "scripts/build_paper_assets.py",
    "inputs": "results/raw/hold25_*/final_trajectories.npz"
   },

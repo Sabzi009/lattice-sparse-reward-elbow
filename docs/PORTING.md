@@ -8,29 +8,18 @@ Every change from `third_party/lattice_original/` is listed below with its reaso
 
 | File | Change | Reason |
 |---|---|---|
-| `src/lattice_port/distributions.py` | None (verbatim copy of `models/distributions.py`) | |
-| `src/lattice_port/policies.py` | Import path `models.distributions` -> `lattice_port.distributions` | New package location |
-| Training configuration | `net_arch=[dict(pi=[256,256], vf=[256,256])]` -> `net_arch=dict(pi=[256,256], vf=[256,256])` | List-of-dict format removed in SB3 2.x; same network |
+| `src/lattice_port/distributions.py` | None: byte-identical copy of `src/models/distributions.py` | |
+| `src/lattice_port/policies.py` | Line 2: `from models.distributions import (` became `from lattice_port.distributions import (` | The original imports its sibling module by the folder name `models`, which is not a package here |
+| `main_pose_elbow.py` (training script) | Replaced by `scripts/train.py` and `src/elbow/agents.py`, which build the same `RecurrentPPO` with the same hyperparameters, network and Lattice options; `net_arch` written in the Stable-Baselines3 2.x format (`dict(pi=[256, 256], vf=[256, 256])`) | Config-driven runs with full records; SB3 2.x no longer accepts the list-of-dicts format |
+| Starting noise, `log_std_init` | 0 (the Stable-Baselines3 default) for every method except the small-noise PPO controls, whose value is the variable under study. The authors' `main_pose_elbow.py` defaults to -1, and the paper (Section 5.2) reports 1 for its Lattice runs on Elbow Pose | Fixed in the pre-registration before the main runs. The dense-reward reproduction still matched the paper's solved fractions (0.963 vs 0.95 for PPO). Noted in the paper (Sections III-E and VII) |
 
-## Why the verbatim copy behaves the same on SB3 2.9.2 (checked 13 Dec 2026)
-Source-level comparison (docstrings and type hints ignored) of every base-class method Lattice inherits or calls:
-- `DiagGaussianDistribution` / `StateDependentNoiseDistribution`: `sample`, `mode`, `actions_from_params`,
-  `log_prob_from_params`, `sample_weights` identical; `__init__` differs only in no longer pre-setting attributes to `None`
-  (Lattice sets them itself).
-- `ActorCriticPolicy` / `RecurrentActorCriticPolicy`: `_get_action_dist_from_latent`, `reset_noise`, `_predict` identical;
-  other differences only add the optional non-shared feature extractor (Lattice uses the default shared one).
-- Default policy settings identical (LSTM 256 units, separate critic LSTM, 1 layer).
-- `RecurrentPPO.collect_rollouts`: identical logic (tensor dtype handling only).
-- `RecurrentPPO.train`: SB3-contrib 1.6.0 resampled the noise matrices before each minibatch when `use_sde=True`;
-  2.9.2 does not. The PPO loss uses the distribution's covariance, not the sampled matrices, and matrices are
-  resampled at the start of each rollout in both versions, so this changes the random-number sequence only.
-- Time limits: gym 0.13 marked time-limit stops with `TimeLimit.truncated`, which SB3 1.6.1 used to bootstrap;
-  Gymnasium + SB3 2.9.2 does the same. No special handling needed.
-
-## Open question resolved by the pilot
-The README example (`--use_lattice`) uses the non-state-dependent `LatticeNoiseDistribution`; the paper's
-equations and hyperparameter tables point to the state-dependent version (`--use_sde --use_lattice`).
-Both run on the port; the dense-reward pilot reports which reproduces the paper's Elbow Pose result.
+To confirm the two ported files: `diff third_party/lattice_original/src/models/distributions.py
+src/lattice_port/distributions.py` prints nothing, and the same for `.../models/ppo/policies.py` against
+`src/lattice_port/policies.py` prints only the import line above. `python scripts/check_port_equivalence.py`
+compares, method by method and ignoring docstrings and type hints, every Stable-Baselines3 / SB3-Contrib
+base-class method that Lattice inherits or calls, between the versions Lattice was written for (1.6.1 / 1.6.0)
+and the versions installed, and prints SAME or the differing lines for review.
+`tests/test_lattice_covariance.py` checks that sampled actions follow the covariance in the paper.
 
 ## Environment comparison: MyoSuite 1.2.4 vs current (checked 13 Dec 2026)
 - Same: muscle parameters, segment masses and inertias, joint range (0 to 2.27 rad),

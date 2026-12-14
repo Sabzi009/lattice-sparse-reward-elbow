@@ -371,6 +371,16 @@ def png_size(path: Path):
     return w, h
 
 
+def _blip(png: Path, n: int) -> str:
+    """The picture reference: the PNG, plus the vector SVG beside it when there is one (Word 2016 and later show
+    the SVG and keep it as vectors in a PDF export; older viewers fall back to the PNG)."""
+    if not png.with_suffix(".svg").exists():
+        return f'<a:blip r:embed="rIdImg{n}"/>'
+    return (f'<a:blip r:embed="rIdImg{n}"><a:extLst><a:ext uri="{{96DAC541-7B7A-43D3-8B79-37D633B846F1}}">'
+            f'<asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" '
+            f'r:embed="rIdSvg{n}"/></a:ext></a:extLst></a:blip>')
+
+
 def image_xml(doc: Doc, path: Path, width_twips: int) -> str:
     doc.images.append(path)
     n = len(doc.images)
@@ -383,7 +393,7 @@ def image_xml(doc: Doc, path: Path, width_twips: int) -> str:
             f'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData '
             f'uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic '
             f'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="{n}" '
-            f'name="{esc(path.name)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg{n}"/>'
+            f'name="{esc(path.name)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>{_blip(path, n)}'
             f'<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/>'
             f'<a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
             f'</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>')
@@ -606,6 +616,9 @@ def convert(tex_path: Path, out_path: Path, template: Path, fig_root: Path):
             else:
                 placed.append((kind, data))
             continue
+        if queue and kind in ("figure", "table"):
+            queue.append((kind, data))      # keep floats in source order, so numbers follow the text's order
+            continue
         if kind == "refs" and queue:       # last chance: before the references, one per paragraph-like gap
             while queue:
                 placed.append(queue.pop(0))
@@ -614,6 +627,8 @@ def convert(tex_path: Path, out_path: Path, template: Path, fig_root: Path):
         placed.append((kind, data))
         if kind in ("p", "todo", "enumerate") and queue:
             placed.append(queue.pop(0))
+            while queue and queue[0][0] in ("figure", "table"):   # column floats queued behind it follow at once
+                placed.append(queue.pop(0))
     while queue:
         placed.append(("spacer", None))
         placed.append(queue.pop(0))
@@ -874,13 +889,17 @@ def convert(tex_path: Path, out_path: Path, template: Path, fig_root: Path):
             shutil.copy(p, media / f"fig{n}.png")
             add.append(f'<Relationship Id="rIdImg{n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
                        f'relationships/image" Target="media/fig{n}.png"/>')
+            if p.with_suffix(".svg").exists():
+                shutil.copy(p.with_suffix(".svg"), media / f"fig{n}.svg")
+                add.append(f'<Relationship Id="rIdSvg{n}" Type="http://schemas.openxmlformats.org/officeDocument/'
+                           f'2006/relationships/image" Target="media/fig{n}.svg"/>')
         rels = rels.replace("</Relationships>", "".join(add) + "</Relationships>")
         (td / "word/_rels/document.xml.rels").write_text(rels)
         ct = (td / "[Content_Types].xml").read_text()
-        if 'Extension="png"' not in ct:
-            ct = ct.replace("<Types ", "<Types ", 1).replace(
-                "</Types>", '<Default Extension="png" ContentType="image/png"/></Types>')
-            (td / "[Content_Types].xml").write_text(ct)
+        for ext, mime in (("png", "image/png"), ("svg", "image/svg+xml")):
+            if f'Extension="{ext}"' not in ct:
+                ct = ct.replace("</Types>", f'<Default Extension="{ext}" ContentType="{mime}"/></Types>')
+        (td / "[Content_Types].xml").write_text(ct)
         # subsection heading style: IEEE-like italic, left, Times 10 pt
         st = (td / "word/styles.xml").read_text()
         h2 = ('<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>'

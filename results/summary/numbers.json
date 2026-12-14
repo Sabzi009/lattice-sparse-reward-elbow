@@ -1263,21 +1263,69 @@
   "value": 80.0,
   "text": "80"
  },
+ "PPOMinutesPerRun": {
+  "value": 83.99337916970254,
+  "text": "84"
+ },
+ "PPOsmallMinutesPerRun": {
+  "value": 86.37268141508102,
+  "text": "86"
+ },
+ "LatMinutesPerRun": {
+  "value": 88.16465907494228,
+  "text": "88"
+ },
+ "LatSDEMinutesPerRun": {
+  "value": 105.10090469121933,
+  "text": "105"
+ },
  "HOnePPODiff": {
   "value": -0.27757222222222233,
   "text": "-0.278"
+ },
+ "HOnePPODiffLo": {
+  "value": -0.4835027777777779,
+  "text": "-0.484"
+ },
+ "HOnePPODiffHi": {
+  "value": -0.11568888888888895,
+  "text": "-0.116"
  },
  "HOnePPOsmallDiff": {
   "value": -0.18620000000000003,
   "text": "-0.186"
  },
+ "HOnePPOsmallDiffLo": {
+  "value": -0.32567541666666655,
+  "text": "-0.326"
+ },
+ "HOnePPOsmallDiffHi": {
+  "value": -0.1384222222222221,
+  "text": "-0.138"
+ },
  "HOneLatDiff": {
   "value": -0.5907694444444445,
   "text": "-0.591"
  },
+ "HOneLatDiffLo": {
+  "value": -0.7469259027777777,
+  "text": "-0.747"
+ },
+ "HOneLatDiffHi": {
+  "value": -0.2889222222222222,
+  "text": "-0.289"
+ },
  "HOneLatSDEDiff": {
   "value": -0.22914166666666674,
   "text": "-0.229"
+ },
+ "HOneLatSDEDiffLo": {
+  "value": -0.26538812500000003,
+  "text": "-0.265"
+ },
+ "HOneLatSDEDiffHi": {
+  "value": -0.17010277777777782,
+  "text": "-0.170"
  },
  "HTwoLargeNoiseSlope": {
   "value": -0.09343083333333331,
@@ -1339,33 +1387,145 @@
   "value": 0.29203611111111116,
   "text": "0.292"
  },
+ "HThreeNoiseDenseLo": {
+  "value": 0.2820694444444444,
+  "text": "0.282"
+ },
+ "HThreeNoiseDenseHi": {
+  "value": 0.3046888888888889,
+  "text": "0.305"
+ },
  "HThreeStructDense": {
   "value": 0.08611111111111114,
   "text": "0.086"
+ },
+ "HThreeStructDenseLo": {
+  "value": 0.06542777777777775,
+  "text": "0.065"
+ },
+ "HThreeStructDenseHi": {
+  "value": 0.12180277777777782,
+  "text": "0.122"
+ },
+ "HThreeEffortDense": {
+  "value": 0.3769476113214908,
+  "text": "0.377"
+ },
+ "HThreeEffortDenseLo": {
+  "value": 0.33037661128938134,
+  "text": "0.330"
+ },
+ "HThreeEffortDenseHi": {
+  "value": 0.4339156830348298,
+  "text": "0.434"
  },
  "HThreeNoiseHoldOne": {
   "value": 0.36993333333333345,
   "text": "0.370"
  },
+ "HThreeNoiseHoldOneLo": {
+  "value": 0.3186527777777778,
+  "text": "0.319"
+ },
+ "HThreeNoiseHoldOneHi": {
+  "value": 0.44360555555555553,
+  "text": "0.444"
+ },
  "HThreeStructHoldOne": {
   "value": 0.07197500000000001,
   "text": "0.072"
+ },
+ "HThreeStructHoldOneLo": {
+  "value": -0.0015583333333333282,
+  "text": "-0.002"
+ },
+ "HThreeStructHoldOneHi": {
+  "value": 0.1568445138888888,
+  "text": "0.157"
+ },
+ "HThreeEffortHoldOne": {
+  "value": 0.3863450295428453,
+  "text": "0.386"
+ },
+ "HThreeEffortHoldOneLo": {
+  "value": 0.2519145885880797,
+  "text": "0.252"
+ },
+ "HThreeEffortHoldOneHi": {
+  "value": 0.5089301643745805,
+  "text": "0.509"
  },
  "HThreeNoiseHoldTen": {
   "value": 0.37905,
   "text": "0.379"
  },
+ "HThreeNoiseHoldTenLo": {
+  "value": 0.320211111111111,
+  "text": "0.320"
+ },
+ "HThreeNoiseHoldTenHi": {
+  "value": 0.4419377083333332,
+  "text": "0.442"
+ },
  "HThreeStructHoldTen": {
   "value": 0.04453611111111111,
   "text": "0.045"
+ },
+ "HThreeStructHoldTenLo": {
+  "value": -0.005144444444444507,
+  "text": "-0.005"
+ },
+ "HThreeStructHoldTenHi": {
+  "value": 0.11749611111111093,
+  "text": "0.117"
+ },
+ "HThreeEffortHoldTen": {
+  "value": 0.32914482508981335,
+  "text": "0.329"
+ },
+ "HThreeEffortHoldTenLo": {
+  "value": 0.22247825044960184,
+  "text": "0.222"
+ },
+ "HThreeEffortHoldTenHi": {
+  "value": 0.41282237548054374,
+  "text": "0.413"
  },
  "HThreeNoiseHoldTwentyFive": {
   "value": 0.20066388888888886,
   "text": "0.201"
  },
+ "HThreeNoiseHoldTwentyFiveLo": {
+  "value": -0.007216666666666649,
+  "text": "-0.007"
+ },
+ "HThreeNoiseHoldTwentyFiveHi": {
+  "value": 0.4050486805555552,
+  "text": "0.405"
+ },
  "HThreeStructHoldTwentyFive": {
   "value": 0.04316944444444443,
   "text": "0.043"
+ },
+ "HThreeStructHoldTwentyFiveLo": {
+  "value": -0.007449999999999957,
+  "text": "-0.007"
+ },
+ "HThreeStructHoldTwentyFiveHi": {
+  "value": 0.18591388888888882,
+  "text": "0.186"
+ },
+ "HThreeEffortHoldTwentyFive": {
+  "value": 0.4851241290151403,
+  "text": "0.485"
+ },
+ "HThreeEffortHoldTwentyFiveLo": {
+  "value": 0.26830569825453116,
+  "text": "0.268"
+ },
+ "HThreeEffortHoldTwentyFiveHi": {
+  "value": 0.6672860851588492,
+  "text": "0.667"
  },
  "PPONoiseInit": {
   "value": 1.0,

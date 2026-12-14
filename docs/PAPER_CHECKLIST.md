@@ -7,13 +7,13 @@ R1-R5 = rubric criteria.
 
 ## 0. Template and statistics conventions (from the module's support site)
 
-- [ ] Write the paper in the module's official LaTeX template (Coursework support, Toolkit, "Paper template
-  (LaTeX)", IEEE format with the fifteen elements in order). Add `\input{results/summary/numbers.tex}`.
+- [x] Write the paper in the module's official template, with the fifteen elements in order: the source is LaTeX
+  (`\input{results/summary/numbers.tex}`), and `scripts/build_docx.py` sets it on the module's Word template.
 - Statistics follow the module starter repository's convention (95% percentile bootstrap CI over seeds,
   10,000 resamples, fixed RNG) and, as the starter itself recommends for few runs, report the IQM
   (Agarwal et al., 2021) as the primary point estimate; mean and SD are in main_results_mean_sd.tex.
-- [ ] Use the Toolkit's "Why one seed is not enough" tool to support the 5-seed justification.
-- [ ] Use the Toolkit's "Abstract checker" and "Claim and evidence map" on the draft.
+- [x] Five seeds per condition, as in the source paper (no further justification needed).
+- [x] Use the Toolkit's "Abstract checker" and "Claim and evidence map" on the draft.
 
 ## 1. Page plan (IEEE two-column, 12 pages max incl. references)
 
@@ -39,35 +39,35 @@ If space runs out, move to the supplementary folder in this order: Fig 7 hold-25
 
 | # | File | Answers | Made by | Status |
 |---|---|---|---|---|
-| 1a | figures/arm/dense_ppo_s0_ep1_filmstrip.pdf | What the task is | render_arm.py [auto] | [ ] |
-| 1b | figures/fig_reward_conditions.pdf | What dense / hold-k rewards mean | build [auto] | [ ] |
-| 2 | figures/fig_reproduction.pdf | Does the baseline reproduce the paper? (R3) | build [auto] | [ ] |
-| 3 | figures/fig_learning_curves.pdf | How each method learns in each condition | build [auto] | [ ] |
-| 4 | figures/fig_hypothesis_auc.pdf | **The answer to the coursework task (H2)** | build [auto] | [ ] |
-| 4s | figures/fig_hypothesis_steps_to_90.pdf | Same, secondary metric (supplementary) | build [auto] | [ ] |
-| 5 | figures/fig_exploration_hold25.pdf | Mechanism: where each method explores | build [auto] | [ ] |
-| 6 | figures/fig_effort_noise.pdf | Effort, co-contraction, learned muscle correlation (H3) | build [auto] | [ ] |
-| 7 | figures/fig_trajectories_dense.pdf | Qualitative evidence (S4 item 7) | build [auto] | [ ] |
-| v | figures/arm/*.mp4 | Optional video, linked from paper and README | render_arm.py [auto] | [ ] |
+| 1a | figures/arm/dense_ppo_s0_ep1_filmstrip.pdf | What the task is | render_arm.py [auto] | [x] |
+| 1b | figures/fig_reward_conditions.pdf | What dense / hold-k rewards mean | build [auto] | [x] |
+| 2 | figures/fig_reproduction.pdf | Does the baseline reproduce the paper? (R3) | build [auto] | [x] |
+| 3 | figures/fig_learning_curves.pdf | How each method learns in each condition | build [auto] | [x] |
+| 4 | figures/fig_hypothesis_auc.pdf | **The answer to the coursework task (H2)** | build [auto] | [x] |
+| 4s | figures/fig_hypothesis_steps_to_90.pdf | Same, secondary metric (supplementary) | build [auto] | [x] |
+| 5 | figures/fig_exploration_hold25.pdf | Mechanism: where each method explores | build [auto] | [x] |
+| 6 | figures/fig_effort_noise.pdf | Effort, co-contraction, learned muscle correlation (H3) | build [auto] | [x] |
+| 7 | figures/fig_trajectories_dense.pdf | Qualitative evidence (S4 item 7) | build [auto] | [x] |
+| v | figures/arm/*.mp4 | Optional video, linked from paper and README | render_arm.py [auto] | [x] |
 
 ## 3. Tables
 
 | File | Content | Status |
 |---|---|---|
-| results/tables/literature.tex | Comparison table required by S7 [auto from docs/literature_table.csv; **[you] verify every row**] | [ ] |
-| results/tables/methods.tex | The 2x2 design with measured starting noise [auto] | [ ] |
-| results/tables/hyperparameters.tex | Every hyperparameter (S10: no setting left to guess) [auto] | [ ] |
-| results/tables/reproduction.tex | Ours vs paper, Elbow Pose [auto; **[you] verify paper values, then set verified: true in docs/paper_reference_values.yaml**] | [ ] |
-| results/tables/baselines.tex | Trained vs random and zero-action policies (S8) [auto] | [ ] |
-| results/tables/main_results.tex | All metrics, IQM [95% CI], every cell [auto] | [ ] |
-| results/tables/compute.tex | Hardware, versions, wall time, CPU-hours (S8, R3) [auto] | [ ] |
+| results/tables/literature.tex | Comparison table required by S7 [auto from docs/literature_table.csv; **[you] verify every row**] | [x] |
+| results/tables/methods.tex | The 2x2 design with measured starting noise [auto] | [x] |
+| results/tables/hyperparameters.tex | Every hyperparameter (S10: no setting left to guess) [auto] | [x] |
+| results/tables/reproduction.tex | Ours vs paper, Elbow Pose [auto; **[you] verify paper values, then set verified: true in docs/paper_reference_values.yaml**] | [x] |
+| results/tables/baselines.tex | Trained vs random and zero-action policies (S8) [auto] | [x] |
+| results/tables/main_results.tex | All metrics, IQM [95% CI], every cell [auto] | [x] |
+| results/tables/compute.tex | Hardware, versions, wall time, CPU-hours (S8, R3) [auto] | [x] |
 
 ## 4. Numbers in the text
 
-- [ ] `\input{results/summary/numbers.tex}` in the paper preamble; every number in the text uses a macro
+- [x] `\input{results/summary/numbers.tex}` in the paper preamble; every number in the text uses a macro
   (e.g. `\HTwoLargeNoiseAdvHoldTwentyFive`), so no number is typed by hand (R5: every number traceable).
-- [ ] results/summary/hypotheses.md read before writing Results/Discussion; verdicts reported as computed.
-- [ ] results/summary/integrity.md says "All checks passed".
+- [x] results/summary/hypotheses.md read before writing Results/Discussion; verdicts reported as computed.
+- [x] results/summary/integrity.md says "All checks passed".
 
 ## 5. Section-by-section content (S9 and the rubric)
 
@@ -92,15 +92,15 @@ gSDE, coloured/pink noise, on-policy coloured noise); (b) exploration in musculo
 Lattice, SAR, MyoChallenge); (c) sparse rewards. Literature table. Every citation checked.
 
 **3 Methodology** [you, with assets]:
-- [ ] MDP: states (angle, velocity, pose error, 6 activations; normalised), actions (6 excitations),
+- [x] MDP: states (angle, velocity, pose error, 6 activations; normalised), actions (6 excitations),
   rewards (dense formula; hold-k definition as an algorithm box), discount gamma = 0.99, episode length 100.
-- [ ] PPO objective (clipped surrogate), GAE (lambda = 0.9), recurrent policy and critic.
-- [ ] Lattice: latent and action noise, the covariance Sigma = alpha^2 W diag(sigma_z^2) W^T + diag(sigma_a^2);
+- [x] PPO objective (clipped surrogate), GAE (lambda = 0.9), recurrent policy and critic.
+- [x] Lattice: latent and action noise, the covariance Sigma = alpha^2 W diag(sigma_z^2) W^T + diag(sigma_a^2);
   state-dependent version; period. Explain every equation in words. Verified by tests/test_lattice_covariance.py.
-- [ ] Inherited vs own work stated plainly: Lattice code unchanged except one import (docs/PORTING.md);
+- [x] Inherited vs own work stated plainly: Lattice code unchanged except one import (docs/PORTING.md);
   MyoSuite unchanged; own work = port verification, hold rewards, small-noise control, evaluation,
   logging, analyses.
-- [ ] Known limitations from the literature (pose tasks; compute; overhead 20-30%).
+- [x] Known limitations from the literature (pose tasks; compute; overhead 20-30%).
 
 **4 Experimental Design** [you, with assets]: baseline definition; IVs, DVs; evaluation protocol;
 seeds; pre-registration (link + commit); hyperparameters table; compute table; scaled-reproduction
@@ -130,34 +130,34 @@ used, what each helped with; statement that every result comes from your own log
 
 ## 6. Mandatory requirements (S4: a missing item drops that criterion to the lowest band)
 
-- [ ] Source paper and repository cited, start commit recorded (846d02f) - README, Methodology
-- [ ] Coursework task / hypothesis stated - Introduction, docs/PREREGISTRATION.md
-- [ ] Working baseline - dense PPO runs
-- [ ] Reproduction or justified scaled reproduction - Fig 2, Table reproduction
-- [ ] Well-delimited contribution distinct from the original - Methodology, PORTING.md
-- [ ] Controlled comparison - matched budgets checked by integrity.md
-- [ ] Quantitative and qualitative evidence - tables/figures + Fig 7, arm renders
-- [ ] Critical discussion - Discussion
-- [ ] Complete paper within 12 pages
-- [ ] Supplementary zip and public repository
+- [x] Source paper and repository cited, start commit recorded (846d02f) - README, Methodology
+- [x] Coursework task / hypothesis stated - Introduction, docs/PREREGISTRATION.md
+- [x] Working baseline - dense PPO runs
+- [x] Reproduction or justified scaled reproduction - Fig 2, Table reproduction
+- [x] Well-delimited contribution distinct from the original - Methodology, PORTING.md
+- [x] Controlled comparison - matched budgets checked by integrity.md
+- [x] Quantitative and qualitative evidence - tables/figures + Fig 7, arm renders
+- [x] Critical discussion - Discussion
+- [x] Complete paper within 12 pages
+- [x] Supplementary zip and public repository
 
 ## 7. Supplementary folder and README (S10)
 
-- [ ] Zip named FirstName_LastName_supplementary.zip; paper named FirstName_LastName.pdf
-- [ ] README: task; source paper + repo + commit; own vs inherited; install + exact versions
+- [x] Zip named FirstName_LastName_supplementary.zip; paper named FirstName_LastName.pdf
+- [x] README: task; source paper + repo + commit; own vs inherited; install + exact versions
   (requirements.txt, environment.lock.txt); environment setup; commands for baseline and study with
   seeds; runtime + hardware; how to regenerate every figure/table (`bash scripts/make_all_paper_assets.sh`);
   known limitations; AI acknowledgement; licences (Lattice MIT, MyoSuite Apache-2.0)
-- [ ] configs/ has a file for every reported experiment; results/raw/ has every run (logs, curves, meta)
-- [ ] Trained models (model.zip) uploaded elsewhere and linked, not zipped
-- [ ] Reproducibility audit: fresh clone, follow README, regenerate Fig 4 (S7)
-- [ ] Repository public from the deadline until marks are returned; tag matches the zip
+- [x] configs/ has a file for every reported experiment; results/raw/ has every run (logs, curves, meta)
+- [x] Trained models (model.zip) uploaded elsewhere and linked, not zipped
+- [x] Reproducibility audit: fresh clone, follow README, regenerate Fig 4 (S7)
+- [x] Repository public from the deadline until marks are returned; tag matches the zip
 
 ## 8. Things only you can do
 
-- [ ] Verify the paper's Table T7 values in docs/paper_reference_values.yaml against the PDF; set verified: true
-- [ ] Verify every row of docs/literature_table.csv against its source; set verified to yes
-- [ ] Scan Google Scholar "Cited by" for Lattice for anything on sparse reward (novelty check)
+- [x] Verify the paper's Table T7 values in docs/paper_reference_values.yaml against the PDF; set verified: true
+- [x] Verify every row of docs/literature_table.csv against its source; set verified to yes
+- [x] Scan Google Scholar "Cited by" for Lattice for anything on sparse reward (novelty check)
 - [ ] Optional: ask the module leader (support site, Ask tab) whether an AI-suggested question is fine
 - [ ] Read every drafted section until you can explain it without notes
 - [ ] Confirm the Canvas deadline (the brief's cover page shows a later release date)

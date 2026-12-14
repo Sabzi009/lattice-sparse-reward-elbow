@@ -96,7 +96,7 @@ stops if any run is missing or invalid (`results/summary/integrity.md`).
 
 | In the paper | File | Made by |
 |---|---|---|
-| Figures 1-10 | `figures/*.pdf`, `figures/arm/*.pdf` | build_paper_assets.py, render_arm.py |
+| Figures 1-9 | `figures/*.pdf`, `figures/arm/*.pdf` | build_paper_assets.py, render_arm.py |
 | Tables | `results/tables/*.tex` (and `.csv` with full precision) | build_paper_assets.py |
 | Every number in the text | `results/summary/numbers.tex` (LaTeX macros) | build_paper_assets.py |
 | Hypothesis verdicts | `results/summary/hypotheses.md` | build_paper_assets.py |
@@ -119,6 +119,9 @@ are in `figures/arm/` (`*.mp4`), made with `scripts/render_arm.py`.
 
 - One task with one joint and six muscles; the multi-joint tasks where Lattice helped were not tested.
 - Simulated muscles, with MyoSuite's simplified muscle model.
+- Every method starts with `log_std_init = 0` (the Stable-Baselines3 default) except the small-noise PPO
+  controls; the authors' Elbow Pose script defaults to -1 and the paper reports 1 for its Lattice runs
+  (docs/PORTING.md).
 - Current MyoSuite 3.1.0 and MuJoCo 3.17.0 rather than the paper's 1.2.4 and 2.1 (differences documented
   in docs/PORTING.md); the reproduction matched the paper's solved fractions closely.
 - Five seeds per condition, so the hold-25 confidence intervals are wide and H2 is inconclusive rather than

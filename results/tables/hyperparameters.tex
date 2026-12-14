@@ -23,6 +23,7 @@ parallel environments & 16 \\
 training budget & 600,000 steps \\
 observation / reward normalisation & VecNormalize (as authors) \\
 Lattice: alpha, std clip, expln & 1, (0.001, 10), yes \\
+initial log std & 0 (SB3 default; the authors' script uses $-1$), lower for the small-noise PPO controls \\
 evaluation & 20 episodes every 20,000 steps; final: 50 episodes \\
 seeds & 0, 1, 2, 3, 4 \\
 \bottomrule

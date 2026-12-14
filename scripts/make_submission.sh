@@ -68,7 +68,11 @@ n=$(unzip -l dist/trained_models.zip | grep -c "model.zip$" || true)
 echo "  $n models in dist/trained_models.zip ($(du -h dist/trained_models.zip | cut -f1))"
 [ "$n" -eq "$EXPECTED_RUNS" ] || { echo "Expected $EXPECTED_RUNS models."; exit 1; }
 if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
-  if gh release view "$TAG" >/dev/null 2>&1; then
+  local_size=$(wc -c < dist/trained_models.zip | tr -d ' ')
+  remote_size=$(gh release view "$TAG" --json assets -q '.assets[] | select(.name=="trained_models.zip") | .size' 2>/dev/null || true)
+  if [ "$remote_size" = "$local_size" ]; then
+    echo "  already on the release, same size: not uploaded again"
+  elif gh release view "$TAG" >/dev/null 2>&1; then
     gh release upload "$TAG" dist/trained_models.zip --clobber
   else
     gh release create "$TAG" dist/trained_models.zip --title "Submitted version" \
